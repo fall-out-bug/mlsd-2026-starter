@@ -20,9 +20,10 @@ cleans up afterwards:
 - T3  ``no_history`` outcome with null fields;
 - T4  unknown request -> 404 ``prediction_not_found``;
 - T5  monitor report sanity (time echo, counters, predictions split).
+- T6  ``after_receive`` pause response for an event and a request, then resume.
 
-The check always starts from clean volumes (``docker compose down -v``) and
-warns about it.  A local PASS never replaces the server verdict.
+The check removes Compose volumes before and after the run and warns about it.
+A local PASS never replaces the server verdict.
 """
 
 from __future__ import annotations
@@ -64,6 +65,7 @@ GATEWAY_TIMEOUT = 15
 HEALTH_TIMEOUT = 900
 GROUP_TIMEOUT = 300
 BOUNDARY_TIMEOUT = 300
+PAUSE_TIMEOUT = 30
 TOLERANCE = 1e-9
 
 _INT_FEATURES = frozenset(
@@ -465,23 +467,94 @@ def _features_mismatch(actual: Any, expected: dict[str, Any]) -> str | None:
     return None
 
 
+def _wait_pause(
+    environment: dict[str, str], record_id: str, id_field: str, logical_id: str
+) -> str | None:
+    deadline = time.monotonic() + PAUSE_TIMEOUT
+    while time.monotonic() < deadline:
+        status, body = _worker_http(environment, "GET", "/admin/pause")
+        if status != 200 or not isinstance(body, dict):
+            return f"GET /admin/pause: ожидался JSON-объект с HTTP 200, получено HTTP {status}"
+        if body.get("paused_at") is not None:
+            detail = body.get("detail")
+            if not isinstance(detail, dict):
+                return (
+                    "GET /admin/pause: detail должен быть JSON-объектом; "
+                    f"получен {type(detail).__name__}"
+                )
+            if record_id not in detail.values():
+                return "GET /admin/pause: в detail нет строкового ID записи из XADD"
+            # The reference worker uses entry_id for Redis and id for the payload.
+            if detail.get(id_field, detail.get("id")) != logical_id:
+                return f"GET /admin/pause: detail не содержит строковый {id_field} из payload"
+            return None
+        time.sleep(0.5)
+    return f"GET /admin/pause: paused_at остался null за {PAUSE_TIMEOUT} с"
+
+
+def _check_pause(
+    report: Report,
+    environment: dict[str, str],
+    kind: str,
+    payload: dict[str, str | int],
+) -> None:
+    code = f"T6-{kind}"
+    pause = "/admin/pause"
+    point = "after_receive"
+    status, body = _worker_http(
+        environment, "POST", pause, {"point": point, "kind": kind}
+    )
+    armed = body.get("armed") if isinstance(body, dict) else None
+    if status != 200 or (armed is not True and armed != point):
+        report.failed_one(code, f"POST {pause}: {point} не установлена (HTTP {status})")
+        return
+    try:
+        record_id = _xadd(environment, f"hw5:{kind}s", payload)
+        id_field = f"{kind}_id"
+        problem = _wait_pause(environment, record_id, id_field, str(payload[id_field]))
+        if problem:
+            report.failed_one(code, problem)
+    finally:
+        # Release the worker even when the response violates the contract.
+        status, _ = _worker_http(environment, "POST", "/admin/resume", {})
+        if status != 200:
+            report.failed_one(
+                code, f"POST /admin/resume: ожидался HTTP 200, получено {status}"
+            )
+    if problem is None and status == 200:
+        target = _entry_key(record_id)
+        event_target, request_target = (
+            (target, (0, 0)) if kind == "event" else ((0, 0), target)
+        )
+        drained, _ = _wait_boundary(
+            environment, event_target, request_target, PAUSE_TIMEOUT
+        )
+        if drained:
+            report.passed_one(
+                code,
+                f"{point}: detail содержит ID записи и {id_field}; после resume запись обработана",
+            )
+        else:
+            report.failed_one(code, "после POST /admin/resume запись не обработана")
+
+
 def smoke(report: Report, expected_fixture: dict[str, Any], timeout: int) -> None:
     environment = _environment(INPUT_DIR)
     toy = expected_fixture["check_toy"]
     requests_expected = toy.get("requests", {})
 
     print(
-        "внимание: локальная проверка всегда стартует с чистых томов "
+        "внимание: локальная проверка удаляет тома Compose до и после прогона "
         "(docker compose down -v); сохранённое состояние потока будет удалено"
     )
+    down = [*_compose(), "down", "-v", "--remove-orphans"]
     try:
-        _run([*_compose(), "down", "-v", "--remove-orphans"], environment, 300)
+        if _run(down, environment, 300).returncode:
+            raise SystemUnavailable(
+                "compose_down_failed: не удалось очистить тома до прогона"
+            )
         _up(environment, timeout)
         _wait_gateway()
-    except BaseException:
-        _run([*_compose(), "down", "--remove-orphans"], environment, 300)
-        raise
-    try:
         # primary activation (the server check does it too, §1)
         status, body = _http(
             "POST",
@@ -532,7 +605,7 @@ def smoke(report: Report, expected_fixture: dict[str, Any], timeout: int) -> Non
         if status != 200:
             report.failed_one("T1", f"POST /admin/time вернул HTTP {status}: {body}")
             return
-        first = _xadd(environment, "hw5:events", EVENT_PAYLOAD)
+        _xadd(environment, "hw5:events", EVENT_PAYLOAD)
         duplicate = _xadd(environment, "hw5:events", EVENT_PAYLOAD)
         ok, note = _wait_boundary(environment, _entry_key(duplicate), (0, 0))
         status, body = _worker_http(environment, "GET", "/stream/status")
@@ -563,7 +636,7 @@ def smoke(report: Report, expected_fixture: dict[str, Any], timeout: int) -> Non
             report.passed_one("T1", "идентичность: приём + duplicate, счётчики совпали")
 
         # T2/T3: queued predictions
-        request_ok = _xadd(
+        _xadd(
             environment,
             "hw5:requests",
             {"request_id": "r-chk-1", "client_id": "A", "as_of": "2011-02-01"},
@@ -622,8 +695,7 @@ def smoke(report: Report, expected_fixture: dict[str, Any], timeout: int) -> Non
         else:
             report.passed_one(
                 "T2",
-                "прогноз ok: признаки и вероятность совпали с независимым расчётом "
-                "(допуск 1e-9)",
+                "прогноз ok: признаки и вероятность совпали с независимым расчётом (допуск 1e-9)",
             )
 
         status, body = _http("GET", BASE_URL + "/predictions/r-chk-2")
@@ -681,8 +753,7 @@ def smoke(report: Report, expected_fixture: dict[str, Any], timeout: int) -> Non
             ):
                 if quality.get(field) != want:
                     problems.append(
-                        f"input_quality.{field}: ожидалось {want}, "
-                        f"получено {quality.get(field)!r}"
+                        f"input_quality.{field}: ожидалось {want}, получено {quality.get(field)!r}"
                     )
             predictions = body.get("predictions") or {}
             if (
@@ -714,8 +785,38 @@ def smoke(report: Report, expected_fixture: dict[str, Any], timeout: int) -> Non
                 "T5",
                 "monitor report: время, счётчики, predictions и stream_health корректны",
             )
+
+        # Run after T5 so extra records do not change the toy counters.
+        _check_pause(
+            report, environment, "event", {**EVENT_PAYLOAD, "event_id": "e-chk-pause"}
+        )
+        _check_pause(
+            report,
+            environment,
+            "request",
+            {"request_id": "r-chk-pause", "client_id": "D", "as_of": "2011-02-01"},
+        )
     finally:
-        _run([*_compose(), "down", "--remove-orphans"], environment, 300)
+        if _run(down, environment, 300).returncode:
+            raise SystemUnavailable(
+                "compose_down_failed: не удалось удалить контейнеры и тома"
+            )
+
+
+def _print_coverage(report: Report) -> None:
+    checks = ("RUN", "T0", "T1", "T2", "T3", "T4", "T5", "T6-event", "T6-request")
+    attempted = {item.code for item in report.items}
+    missing = [code for code in checks if code not in attempted]
+    if missing:
+        print("NOT_ASSESSED: не выполнены " + ", ".join(missing))
+    for scope in (
+        "остальные точки паузы и восстановление после SIGKILL/перезапуска",
+        "недоступность модели и переключение версии посреди потока",
+        "потоковые окна, опоздания, закрытие истории и независимость от порядка",
+        "расчёт сдвига, мониторинг алертов, зрелость меток и качество на зрелых метках",
+        "остальные сценарии серверной проверки (TECHNICAL.md §15)",
+    ):
+        print("NOT_ASSESSED: " + scope)
 
 
 def main() -> int:
@@ -742,6 +843,7 @@ def main() -> int:
         print("SYSTEM_ERROR: " + str(error), file=sys.stderr)
         return 2
     if args.preflight_only:
+        _print_coverage(report)
         if report.failed:
             return 1
         print("PASS: структура и вход HW5 соответствуют границам локальной проверки")
@@ -752,18 +854,17 @@ def main() -> int:
         report.failed_one("RUN", error.code)
     except SystemUnavailable as error:
         print("SYSTEM_ERROR: " + str(error), file=sys.stderr)
+        _print_coverage(report)
         return 2
+    _print_coverage(report)
     if report.failed:
         print(
             "FAIL: локальная проверка HW5 не пройдена; смотрите сообщения выше",
             file=sys.stderr,
         )
         return 1
-    print("PASS: локальная проверка HW5 пройдена по всем пунктам")
-    print("Локальный PASS не заменяет серверный зачёт.")
     print(
-        "Тома текущего прогона сохранены для осмотра; следующий запуск начнёт "
-        "с чистых томов (проверка сама выполняет docker compose down -v)."
+        "PASS: проверенные локальные сценарии HW5 пройдены; зачёт определяет серверная проверка."
     )
     return 0
 

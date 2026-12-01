@@ -1,0 +1,27 @@
+name: HW5 local checker
+
+on:
+  pull_request:
+    paths:
+      - 'hw5/**'
+      - 'check.sh'
+      - '.github/workflows/hw5-local-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hw5/**'
+      - 'check.sh'
+      - '.github/workflows/hw5-local-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s hw5/tests -v
