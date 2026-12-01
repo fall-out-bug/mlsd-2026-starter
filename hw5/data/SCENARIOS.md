@@ -62,11 +62,11 @@ docker compose exec redis redis-cli XINFO GROUPS hw5:events
 docker compose exec redis redis-cli XINFO GROUPS hw5:requests
 
 # подача события (одним полем payload)
-docker compose exec redis redis-cli XADD hw5:events * payload \
+docker compose exec redis redis-cli XADD hw5:events '*' payload \
   '{"event_id":"e-100","invoice_id":"I900","stock_code":"S1","description":"item","quantity":2,"invoice_at":"2011-01-10T10:00:00","unit_price":"10.000000","customer_id":"A","country":"GB"}'
 
 # подача задания
-docker compose exec redis redis-cli XADD hw5:requests * payload \
+docker compose exec redis redis-cli XADD hw5:requests '*' payload \
   '{"request_id":"r-id-1","client_id":"A","as_of":"2011-01-12"}'
 
 # учебное время и статус (внутренняя ручка stream-worker:8083)
