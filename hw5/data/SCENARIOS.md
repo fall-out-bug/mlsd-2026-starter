@@ -62,11 +62,11 @@ docker compose exec redis redis-cli XINFO GROUPS hw5:events
 docker compose exec redis redis-cli XINFO GROUPS hw5:requests
 
 # подача события (одним полем payload)
-docker compose exec redis redis-cli XADD hw5:events * payload \
+docker compose exec redis redis-cli XADD hw5:events '*' payload \
   '{"event_id":"e-100","invoice_id":"I900","stock_code":"S1","description":"item","quantity":2,"invoice_at":"2011-01-10T10:00:00","unit_price":"10.000000","customer_id":"A","country":"GB"}'
 
 # подача задания
-docker compose exec redis redis-cli XADD hw5:requests * payload \
+docker compose exec redis redis-cli XADD hw5:requests '*' payload \
   '{"request_id":"r-id-1","client_id":"A","as_of":"2011-01-12"}'
 
 # учебное время и статус (внутренняя ручка stream-worker:8083)
@@ -80,6 +80,8 @@ docker compose exec stream-worker python -c \
   "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8083/stream/rejections?limit=10').read().decode())"
 docker compose exec stream-worker python -c \
   "import json,urllib.request as u; print(u.urlopen(u.Request('http://127.0.0.1:8083/admin/pause', data=json.dumps({'point':'after_receive','kind':'event'}).encode(), headers={'Content-Type':'application/json'})).read().decode())"
+# Подайте событие (XADD выше, с новым event_id); запомните возвращённый ID.
+# Повторяйте GET, пока paused_at не перестанет быть null.
 docker compose exec stream-worker python -c \
   "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8083/admin/pause').read().decode())"
 docker compose exec stream-worker python -c \
@@ -107,6 +109,26 @@ docker compose kill stream-worker && docker compose start stream-worker
 docker compose stop model-service   # блокировка
 docker compose start model-service  # восстановление
 ```
+
+Пример `GET /admin/pause` после команды с `kind: event` и подачи события
+`e-101` (ID записи в примере условный):
+
+```json
+{"armed": false, "kind": "event", "paused_at": "2026-11-29T01:30:00Z",
+ "detail": {"id": "1795915800000-0", "event_id": "e-101"}}
+```
+
+Для запроса замените `kind` в команде постановки паузы на `request`, подайте
+запрос `r-id-2`, затем повторите `GET /admin/pause`:
+
+```json
+{"armed": false, "kind": "request", "paused_at": "2026-11-29T01:30:00Z",
+ "detail": {"id": "1795915800000-1", "request_id": "r-id-2"}}
+```
+
+Сверьте оба строковых ID: записи — с ответом `XADD`, события или запроса —
+с `payload`. Форма `{"entry_id": "<ID из XADD>", "id": "<ID из payload>"}`
+также допустима (§8 `TECHNICAL.md`). После проверки выполните `POST /admin/resume`.
 
 Граница обработки (§5) достигнута, когда `last_event_id` и `last_request_id`
 не меньше ID последней поданной записи каждого потока **и** `events_pending = 0`
@@ -323,8 +345,8 @@ L1 (покупка ровно в `t`), L2 (покупка ровно в `t+30`),
   их подтверждения, записи и группы Redis Streams. После `docker compose stop &&
   docker compose start` счётчики не меняются, повторная подача тех же payload
   даёт `duplicate`, а не второе применение.
-- `sh check.sh HW5` всегда начинает с чистых томов и в конце оставляет тома
-  текущего прогона для осмотра.
+- `sh check.sh HW5` удаляет тома Compose до и после прогона. Для ручного
+  осмотра состояния запускайте сценарий напрямую командами выше.
 
 ## Виды отказов и что делать
 
