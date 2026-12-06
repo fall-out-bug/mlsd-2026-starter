@@ -1,0 +1,312 @@
+{
+  "name": "demand",
+  "class": "правильный недельный спрос (D1)",
+  "description": "Спрос среза за неделю — точная сумма trip_count его зон с date в [week, week+7): несколько зон в одном срезе, законный ноль, пограничные дни (воскресенье/понедельник), события с датой позже now, пустой срез → 0. Всё наблюдается через GET /facts до и после закрытия.",
+  "question": "Событие датировано воскресеньем, другое — понедельником. В какие недели попадёт каждое и что изменит закрытие истории?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "note",
+      "text": "Чистая среда: now = closed_until = 2015-01-05 (request.json). Модель не нужна: /facts не вызывает компонент."
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d1",
+        "zone_id": 237,
+        "date": "2015-01-05",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d2",
+        "zone_id": 237,
+        "date": "2015-01-11",
+        "trip_count": 70
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d3",
+        "zone_id": 237,
+        "date": "2015-01-12",
+        "trip_count": 40
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d4",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 0
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-dm-0",
+        "zone_id": 41,
+        "date": "2015-01-07",
+        "trip_count": 10
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-dm-1",
+        "zone_id": 42,
+        "date": "2015-01-07",
+        "trip_count": 10
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-dm-2",
+        "zone_id": 74,
+        "date": "2015-01-07",
+        "trip_count": 10
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-dm-3",
+        "zone_id": 75,
+        "date": "2015-01-07",
+        "trip_count": 10
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-da-1",
+        "zone_id": 1,
+        "date": "2015-01-13",
+        "trip_count": 1000
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-da-2",
+        "zone_id": 132,
+        "date": "2015-01-14",
+        "trip_count": 2000
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-da-3",
+        "zone_id": 138,
+        "date": "2015-01-15",
+        "trip_count": 3000
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-ds",
+        "zone_id": 5,
+        "date": "2015-01-21",
+        "trip_count": 5
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d5",
+        "zone_id": 237,
+        "date": "2015-02-08",
+        "trip_count": 30
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d6",
+        "zone_id": 237,
+        "date": "2015-02-09",
+        "trip_count": 50
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-d7",
+        "zone_id": 237,
+        "date": "2015-02-20",
+        "trip_count": 25
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 15,
+      "attributed_new": 15,
+      "invalid_events": 0,
+      "conflicts": 0,
+      "closed_past_rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "op": "time",
+      "now": "2015-02-09",
+      "closed_until": "2015-02-02"
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-05",
+      "demand": 170,
+      "matured": true,
+      "label": 170
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-12",
+      "demand": 40,
+      "matured": true,
+      "label": 40
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Manhattan: Harlem",
+      "week": "2015-01-05",
+      "demand": 40,
+      "matured": true,
+      "label": 40
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Airports (JFK/LGA/EWR)",
+      "week": "2015-01-12",
+      "demand": 6000,
+      "matured": true,
+      "label": 6000
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Borough: Staten Island",
+      "week": "2015-01-19",
+      "demand": 5,
+      "matured": true,
+      "label": 5
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Manhattan: Islands",
+      "week": "2015-01-05",
+      "demand": 0,
+      "matured": true,
+      "label": 0
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-02-02",
+      "demand": 30,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-02-09",
+      "demand": 50,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-02-16",
+      "demand": 25,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/facts?slice=Zone%20999&week=2015-01-05",
+      "body": null,
+      "status": 400,
+      "code": "invalid_request"
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/facts?slice=Zone%20237%3A%20Upper%20East%20Side%20South&week=2015-01-07",
+      "body": null,
+      "status": 400,
+      "code": "invalid_request"
+    },
+    {
+      "op": "time",
+      "now": "2015-02-23",
+      "closed_until": "2015-02-23"
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-02-02",
+      "demand": 30,
+      "matured": true,
+      "label": 30
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-02-09",
+      "demand": 50,
+      "matured": true,
+      "label": 50
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-02-16",
+      "demand": 25,
+      "matured": true,
+      "label": 25
+    },
+    {
+      "op": "note",
+      "text": "Пограничные дни: 2015-02-08 (воскресенье) — в неделю 2015-02-02, 2015-02-09 (понедельник) — уже в следующую. Событие с датой 2015-02-20 > now = 2015-01-19 при подаче было принято и вошло в спрос своей недели по дню события."
+    }
+  ]
+}

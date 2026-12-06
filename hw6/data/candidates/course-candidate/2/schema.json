@@ -1,0 +1,15 @@
+{
+  "feature_order": [
+    "lag_1",
+    "lag_2",
+    "lag_4",
+    "lag_8",
+    "lag_52",
+    "ma_4",
+    "ma_8",
+    "ma_52",
+    "week_sin",
+    "week_cos",
+    "trend"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "model_name": "course-fixture",
+  "model_version": "1",
+  "fit": {
+    "method": "ridge-without-intercept",
+    "rule": "все восемь признаков истории; строки — 43 среза × 38 недель 2016-01-04 … 2016-09-19",
+    "lambda": 25.0,
+    "active_features": [
+      "lag_1",
+      "lag_2",
+      "lag_4",
+      "lag_8",
+      "lag_52",
+      "ma_4",
+      "ma_8",
+      "ma_52"
+    ],
+    "target_weeks": {
+      "from": "2016-01-04",
+      "until": "2016-09-19",
+      "count": 38
+    },
+    "rows": 1634
+  },
+  "files": {
+    "weights.json": {
+      "sha256": "78e94fe31ab99b9166185a3c34551e0027a7b4aa175cca702c5241c8f358f574",
+      "bytes": 268
+    },
+    "schema.json": {
+      "sha256": "c9012dc58c40223f5ac9796725ec78a92ac6bdb3aa7eac9a3c9867d822b91f95",
+      "bytes": 176
+    }
+  }
+}

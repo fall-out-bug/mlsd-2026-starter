@@ -1,0 +1,905 @@
+{
+  "name": "alerts",
+  "class": "алерты и подтверждения (input_quality, event_conflict, stream_lag, ack)",
+  "description": "input_quality оценивается только при успешном изменении времени: окно received ≥ 20 и доля invalid_events ≥ 5 % (границы: 10 записей с 50 % невалидных не открывают алерт, 19 + 1 — открывают, 23 + 1 — нет). GET /monitor/report окно не сбрасывает и алерт не открывает. event_conflict открывается по курсору конфликтов, после ack серия из трёх конфликтов даёт ровно один новый алерт. stream_lag при паузе ≥ 120 с не ложный. ack идемпотентен, неизвестный id → 404.",
+  "question": "За окно пришло 24 записи, одна невалидная. Откроется ли input_quality и при каком условии окно вообще будет оценено?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "note",
+      "text": "(a) received < 20: 5 валидных и 5 невалидных записей — доля 50 %, но алерта нет: окно оценивается только при изменении времени и требует received ≥ 20."
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a1-0",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a1-1",
+        "zone_id": 161,
+        "date": "2015-01-07",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a1-2",
+        "zone_id": 41,
+        "date": "2015-01-08",
+        "trip_count": 3
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a1-3",
+        "zone_id": 42,
+        "date": "2015-01-09",
+        "trip_count": 4
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a1-4",
+        "zone_id": 237,
+        "date": "2015-01-10",
+        "trip_count": 5
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x1-0",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x1-1",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x1-2",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x1-3",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x1-4",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 10,
+      "invalid_events": 5,
+      "attributed_new": 5
+    },
+    {
+      "op": "expect_report",
+      "label": "input_quality.since_last_advance",
+      "fields": [
+        "input_quality.since_last_advance"
+      ],
+      "values": {
+        "input_quality.since_last_advance": {
+          "received": 10,
+          "invalid_events": 5
+        }
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "expect_report",
+      "label": "input_quality.since_last_advance",
+      "fields": [
+        "input_quality.since_last_advance"
+      ],
+      "values": {
+        "input_quality.since_last_advance": {
+          "received": 0,
+          "invalid_events": 0
+        }
+      }
+    },
+    {
+      "op": "note",
+      "text": "(b) граница: 19 валидных + 1 невалидная = 20 записей, доля ровно 5 %. Отчёт показывает окно, но алерта нет: GET /monitor/report input_quality не оценивает."
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-0",
+        "zone_id": 237,
+        "date": "2015-01-13",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-1",
+        "zone_id": 161,
+        "date": "2015-01-13",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-2",
+        "zone_id": 41,
+        "date": "2015-01-13",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-3",
+        "zone_id": 42,
+        "date": "2015-01-13",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-4",
+        "zone_id": 237,
+        "date": "2015-01-14",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-5",
+        "zone_id": 161,
+        "date": "2015-01-14",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-6",
+        "zone_id": 41,
+        "date": "2015-01-14",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-7",
+        "zone_id": 42,
+        "date": "2015-01-14",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-8",
+        "zone_id": 237,
+        "date": "2015-01-15",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-9",
+        "zone_id": 161,
+        "date": "2015-01-15",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-10",
+        "zone_id": 41,
+        "date": "2015-01-15",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-11",
+        "zone_id": 42,
+        "date": "2015-01-15",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-12",
+        "zone_id": 237,
+        "date": "2015-01-16",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-13",
+        "zone_id": 161,
+        "date": "2015-01-16",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-14",
+        "zone_id": 41,
+        "date": "2015-01-16",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-15",
+        "zone_id": 42,
+        "date": "2015-01-16",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-16",
+        "zone_id": 237,
+        "date": "2015-01-17",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-17",
+        "zone_id": 161,
+        "date": "2015-01-17",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-18",
+        "zone_id": 41,
+        "date": "2015-01-17",
+        "trip_count": 1
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x2",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": -5
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 30,
+      "invalid_events": 6,
+      "attributed_new": 24
+    },
+    {
+      "op": "expect_report",
+      "label": "input_quality.since_last_advance",
+      "fields": [
+        "input_quality.since_last_advance"
+      ],
+      "values": {
+        "input_quality.since_last_advance": {
+          "received": 20,
+          "invalid_events": 1
+        }
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "time",
+      "now": "2015-01-26",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "input_quality"
+      ]
+    },
+    {
+      "op": "expect_report",
+      "label": "input_quality.since_last_advance",
+      "fields": [
+        "input_quality.since_last_advance"
+      ],
+      "values": {
+        "input_quality.since_last_advance": {
+          "received": 0,
+          "invalid_events": 0
+        }
+      }
+    },
+    {
+      "op": "ack",
+      "kind": "input_quality"
+    },
+    {
+      "op": "expect_http",
+      "method": "POST",
+      "path": "/monitor/alerts/no-such-id/ack",
+      "body": null,
+      "status": 404,
+      "code": "alert_not_found"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "note",
+      "text": "(c) 23 валидных + 1 невалидная = 4.2 % < 5 %: после изменения времени нового алерта нет."
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-0",
+        "zone_id": 237,
+        "date": "2015-01-20",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-1",
+        "zone_id": 161,
+        "date": "2015-01-20",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-2",
+        "zone_id": 41,
+        "date": "2015-01-20",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-3",
+        "zone_id": 42,
+        "date": "2015-01-20",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-4",
+        "zone_id": 237,
+        "date": "2015-01-21",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-5",
+        "zone_id": 161,
+        "date": "2015-01-21",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-6",
+        "zone_id": 41,
+        "date": "2015-01-21",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-7",
+        "zone_id": 42,
+        "date": "2015-01-21",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-8",
+        "zone_id": 237,
+        "date": "2015-01-22",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-9",
+        "zone_id": 161,
+        "date": "2015-01-22",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-10",
+        "zone_id": 41,
+        "date": "2015-01-22",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-11",
+        "zone_id": 42,
+        "date": "2015-01-22",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-12",
+        "zone_id": 237,
+        "date": "2015-01-23",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-13",
+        "zone_id": 161,
+        "date": "2015-01-23",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-14",
+        "zone_id": 41,
+        "date": "2015-01-23",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-15",
+        "zone_id": 42,
+        "date": "2015-01-23",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-16",
+        "zone_id": 237,
+        "date": "2015-01-24",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-17",
+        "zone_id": 161,
+        "date": "2015-01-24",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-18",
+        "zone_id": 41,
+        "date": "2015-01-24",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-19",
+        "zone_id": 42,
+        "date": "2015-01-24",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-20",
+        "zone_id": 237,
+        "date": "2015-01-25",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-21",
+        "zone_id": 161,
+        "date": "2015-01-25",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a3-22",
+        "zone_id": 41,
+        "date": "2015-01-25",
+        "trip_count": 2
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-x3",
+        "zone_id": 999,
+        "date": "2015-01-21",
+        "trip_count": 1
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 54,
+      "invalid_events": 7,
+      "attributed_new": 47
+    },
+    {
+      "op": "time",
+      "now": "2015-02-02",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "note",
+      "text": "(d) event_conflict: известный event_id с другим содержимым → conflict; алерт открывается при следующей оценке (продвижение или GET /monitor/report)."
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-0",
+        "zone_id": 237,
+        "date": "2015-01-13",
+        "trip_count": 999
+      },
+      "outcome": "conflict"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "conflicts": 1
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status",
+      "fields": [
+        "drift.status"
+      ],
+      "values": {
+        "drift.status": "insufficient_data"
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "event_conflict"
+      ]
+    },
+    {
+      "op": "ack",
+      "kind": "event_conflict"
+    },
+    {
+      "op": "note",
+      "text": "Три конфликта между проверками → один новый алерт (курсор ушёл вперёд)."
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-1",
+        "zone_id": 161,
+        "date": "2015-01-13",
+        "trip_count": 999
+      },
+      "outcome": "conflict"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-2",
+        "zone_id": 41,
+        "date": "2015-01-13",
+        "trip_count": 999
+      },
+      "outcome": "conflict"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-a2-3",
+        "zone_id": 42,
+        "date": "2015-01-13",
+        "trip_count": 999
+      },
+      "outcome": "conflict"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "conflicts": 4
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status",
+      "fields": [
+        "drift.status"
+      ],
+      "values": {
+        "drift.status": "insufficient_data"
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "event_conflict"
+      ]
+    },
+    {
+      "op": "ack",
+      "kind": "event_conflict"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "note",
+      "text": "(e) stream_lag: пауза after_receive(event); событие ждёт ≥ 125 с → oldest_pending_idle_seconds ≥ 120 → алерт warning (пауза не делает его ложным). После resume pending обнуляется."
+    },
+    {
+      "op": "pause",
+      "point": "after_receive",
+      "kind": "event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-lag-1",
+        "zone_id": 237,
+        "date": "2015-01-28",
+        "trip_count": 3
+      },
+      "outcome": "pending: обработчик остановлен в after_receive"
+    },
+    {
+      "op": "expect_pause",
+      "point": "after_receive"
+    },
+    {
+      "op": "wait_seconds",
+      "seconds": 125
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "stream_lag"
+      ]
+    },
+    {
+      "op": "resume"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 59,
+      "attributed_new": 48,
+      "duplicates": 0
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "stream_lag"
+      ]
+    },
+    {
+      "op": "ack",
+      "kind": "stream_lag"
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status",
+      "fields": [
+        "drift.status"
+      ],
+      "values": {
+        "drift.status": "insufficient_data"
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    }
+  ]
+}

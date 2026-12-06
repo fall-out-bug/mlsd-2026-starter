@@ -1,0 +1,1556 @@
+{
+  "name": "proxy",
+  "class": "открытый прокси: 52 недели 2017 = недели 2015 × 0.79 (§13)",
+  "description": "Год вперёд без скрытых данных: обучающий корпус — открытые недели 2015–2016, цели — 52 понедельника 2017, значения которых равны неделям 2015 с множителем 0.79 (без шума). Прогон идёт через ваш контур: история подаётся в поток, для каждой недели — пакет из 43 заданий, затем события недели прокси. MAE вашей модели сравнивается с полосой опорных моделей (proxy/band.json) по месту, а не с порогом скора.",
+  "question": "Ваша модель на прокси оказалась между naive_ma4 и ridge. Что это говорит о скрытой проверке и чего не говорит?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01",
+    "proxy": "data/proxy: facts.csv, events.jsonl.gz, band.json"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "train_initial",
+      "activation_id": "a-proxy-1"
+    },
+    {
+      "op": "feed",
+      "source": "data/history/events.jsonl.gz",
+      "from": "2015-01-05",
+      "to": "2017-01-01",
+      "scale": 1
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 192655,
+      "attributed_new": 192655
+    },
+    {
+      "op": "time",
+      "now": "2017-01-02",
+      "closed_until": "2017-01-02"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-0",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-0-<i>, i = 0…42",
+        "as_of": "2017-01-02",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-0",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-01-02",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-01-09",
+      "closed_until": "2017-01-09",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-1",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-1-<i>, i = 0…42",
+        "as_of": "2017-01-09",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-1",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-01-09",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-01-16",
+      "closed_until": "2017-01-16",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-2",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-2-<i>, i = 0…42",
+        "as_of": "2017-01-16",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-2",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-01-16",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-01-23",
+      "closed_until": "2017-01-23",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-3",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-3-<i>, i = 0…42",
+        "as_of": "2017-01-23",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-3",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-01-23",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-01-30",
+      "closed_until": "2017-01-30",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-4",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-4-<i>, i = 0…42",
+        "as_of": "2017-01-30",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-4",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-01-30",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-02-06",
+      "closed_until": "2017-02-06",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-5",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-5-<i>, i = 0…42",
+        "as_of": "2017-02-06",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-5",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-02-06",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-02-13",
+      "closed_until": "2017-02-13",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-6",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-6-<i>, i = 0…42",
+        "as_of": "2017-02-13",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-6",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-02-13",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-02-20",
+      "closed_until": "2017-02-20",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-7",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-7-<i>, i = 0…42",
+        "as_of": "2017-02-20",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-7",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-02-20",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-02-27",
+      "closed_until": "2017-02-27",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-8",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-8-<i>, i = 0…42",
+        "as_of": "2017-02-27",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-8",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-02-27",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-03-06",
+      "closed_until": "2017-03-06",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-9",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-9-<i>, i = 0…42",
+        "as_of": "2017-03-06",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-9",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-03-06",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-03-13",
+      "closed_until": "2017-03-13",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-10",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-10-<i>, i = 0…42",
+        "as_of": "2017-03-13",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-10",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-03-13",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-03-20",
+      "closed_until": "2017-03-20",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-11",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-11-<i>, i = 0…42",
+        "as_of": "2017-03-20",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-11",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-03-20",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-03-27",
+      "closed_until": "2017-03-27",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-12",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-12-<i>, i = 0…42",
+        "as_of": "2017-03-27",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-12",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-03-27",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-04-03",
+      "closed_until": "2017-04-03",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-13",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-13-<i>, i = 0…42",
+        "as_of": "2017-04-03",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-13",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-04-03",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-04-10",
+      "closed_until": "2017-04-10",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-14",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-14-<i>, i = 0…42",
+        "as_of": "2017-04-10",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-14",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-04-10",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-04-17",
+      "closed_until": "2017-04-17",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-15",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-15-<i>, i = 0…42",
+        "as_of": "2017-04-17",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-15",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-04-17",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-04-24",
+      "closed_until": "2017-04-24",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-16",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-16-<i>, i = 0…42",
+        "as_of": "2017-04-24",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-16",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-04-24",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-05-01",
+      "closed_until": "2017-05-01",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-17",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-17-<i>, i = 0…42",
+        "as_of": "2017-05-01",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-17",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-05-01",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-05-08",
+      "closed_until": "2017-05-08",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-18",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-18-<i>, i = 0…42",
+        "as_of": "2017-05-08",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-18",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-05-08",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-05-15",
+      "closed_until": "2017-05-15",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-19",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-19-<i>, i = 0…42",
+        "as_of": "2017-05-15",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-19",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-05-15",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-05-22",
+      "closed_until": "2017-05-22",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-20",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-20-<i>, i = 0…42",
+        "as_of": "2017-05-22",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-20",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-05-22",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-05-29",
+      "closed_until": "2017-05-29",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-21",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-21-<i>, i = 0…42",
+        "as_of": "2017-05-29",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-21",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-05-29",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-06-05",
+      "closed_until": "2017-06-05",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-22",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-22-<i>, i = 0…42",
+        "as_of": "2017-06-05",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-22",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-06-05",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-06-12",
+      "closed_until": "2017-06-12",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-23",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-23-<i>, i = 0…42",
+        "as_of": "2017-06-12",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-23",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-06-12",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-06-19",
+      "closed_until": "2017-06-19",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-24",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-24-<i>, i = 0…42",
+        "as_of": "2017-06-19",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-24",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-06-19",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-06-26",
+      "closed_until": "2017-06-26",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-25",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-25-<i>, i = 0…42",
+        "as_of": "2017-06-26",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-25",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-06-26",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-07-03",
+      "closed_until": "2017-07-03",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-26",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-26-<i>, i = 0…42",
+        "as_of": "2017-07-03",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-26",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-07-03",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-07-10",
+      "closed_until": "2017-07-10",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-27",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-27-<i>, i = 0…42",
+        "as_of": "2017-07-10",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-27",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-07-10",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-07-17",
+      "closed_until": "2017-07-17",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-28",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-28-<i>, i = 0…42",
+        "as_of": "2017-07-17",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-28",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-07-17",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-07-24",
+      "closed_until": "2017-07-24",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-29",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-29-<i>, i = 0…42",
+        "as_of": "2017-07-24",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-29",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-07-24",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-07-31",
+      "closed_until": "2017-07-31",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-30",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-30-<i>, i = 0…42",
+        "as_of": "2017-07-31",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-30",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-07-31",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-08-07",
+      "closed_until": "2017-08-07",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-31",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-31-<i>, i = 0…42",
+        "as_of": "2017-08-07",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-31",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-08-07",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-08-14",
+      "closed_until": "2017-08-14",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-32",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-32-<i>, i = 0…42",
+        "as_of": "2017-08-14",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-32",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-08-14",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-08-21",
+      "closed_until": "2017-08-21",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-33",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-33-<i>, i = 0…42",
+        "as_of": "2017-08-21",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-33",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-08-21",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-08-28",
+      "closed_until": "2017-08-28",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-34",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-34-<i>, i = 0…42",
+        "as_of": "2017-08-28",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-34",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-08-28",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-09-04",
+      "closed_until": "2017-09-04",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-35",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-35-<i>, i = 0…42",
+        "as_of": "2017-09-04",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-35",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-09-04",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-09-11",
+      "closed_until": "2017-09-11",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-36",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-36-<i>, i = 0…42",
+        "as_of": "2017-09-11",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-36",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-09-11",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-09-18",
+      "closed_until": "2017-09-18",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-37",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-37-<i>, i = 0…42",
+        "as_of": "2017-09-18",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-37",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-09-18",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-09-25",
+      "closed_until": "2017-09-25",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-38",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-38-<i>, i = 0…42",
+        "as_of": "2017-09-25",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-38",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-09-25",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-10-02",
+      "closed_until": "2017-10-02",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-39",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-39-<i>, i = 0…42",
+        "as_of": "2017-10-02",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-39",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-10-02",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-10-09",
+      "closed_until": "2017-10-09",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-40",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-40-<i>, i = 0…42",
+        "as_of": "2017-10-09",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-40",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-10-09",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-10-16",
+      "closed_until": "2017-10-16",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-41",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-41-<i>, i = 0…42",
+        "as_of": "2017-10-16",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-41",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-10-16",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-10-23",
+      "closed_until": "2017-10-23",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-42",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-42-<i>, i = 0…42",
+        "as_of": "2017-10-23",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-42",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-10-23",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-10-30",
+      "closed_until": "2017-10-30",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-43",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-43-<i>, i = 0…42",
+        "as_of": "2017-10-30",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-43",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-10-30",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-11-06",
+      "closed_until": "2017-11-06",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-44",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-44-<i>, i = 0…42",
+        "as_of": "2017-11-06",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-44",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-11-06",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-11-13",
+      "closed_until": "2017-11-13",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-45",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-45-<i>, i = 0…42",
+        "as_of": "2017-11-13",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-45",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-11-13",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-11-20",
+      "closed_until": "2017-11-20",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-46",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-46-<i>, i = 0…42",
+        "as_of": "2017-11-20",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-46",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-11-20",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-11-27",
+      "closed_until": "2017-11-27",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-47",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-47-<i>, i = 0…42",
+        "as_of": "2017-11-27",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-47",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-11-27",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-12-04",
+      "closed_until": "2017-12-04",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-48",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-48-<i>, i = 0…42",
+        "as_of": "2017-12-04",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-48",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-12-04",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-12-11",
+      "closed_until": "2017-12-11",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-49",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-49-<i>, i = 0…42",
+        "as_of": "2017-12-11",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-49",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-12-11",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-12-18",
+      "closed_until": "2017-12-18",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-50",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-50-<i>, i = 0…42",
+        "as_of": "2017-12-18",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-50",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "feed_proxy",
+      "week": "2017-12-18",
+      "source": "data/proxy/events.jsonl.gz"
+    },
+    {
+      "op": "time",
+      "now": "2017-12-25",
+      "closed_until": "2017-12-25",
+      "note": "факты недели прокси поданы до продвижения"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-px-51",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-px-51-<i>, i = 0…42",
+        "as_of": "2017-12-25",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "collect",
+      "prefix": "r-px-51",
+      "note": "сохранённые value 43 заданий — в таблицу против фактов недели из proxy/facts.csv"
+    },
+    {
+      "op": "time",
+      "now": "2018-01-01",
+      "closed_until": "2018-01-01"
+    },
+    {
+      "op": "expect_report",
+      "fields": [
+        "quality.by_version.<model>.<version>.n"
+      ]
+    },
+    {
+      "op": "compare",
+      "with_": "data/proxy/band.json"
+    },
+    {
+      "op": "note",
+      "text": "Тест двух миров (самопроверка изоляции от будущего): повторите прогон, изменив факты одной недели прокси (feed_proxy с --scale 1.3 для недели k ≥ 10). Прогнозы недель ≤ k обязаны совпасть с первым прогоном байт-в-байт, MAE — различаться; иначе признаки читают будущее."
+    }
+  ]
+}

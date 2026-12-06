@@ -1,0 +1,533 @@
+{
+  "name": "identity",
+  "class": "защита от повторов и конфликты (P1–P4)",
+  "description": "Идентичность событий: повторная доставка (duplicate), то же содержимое с новым event_id (принимается, спрос не растёт), конфликт event_id и конфликт суточной пары, восемь форм invalid_event, исправленный повтор после отказа, порядок «закрытие раньше конфликта пары». Затем задания: повтор, конфликт, invalid_request, 404.",
+  "question": "Одна и та же суточная запись пришла дважды с разными event_id и одним trip_count, затем — с другим. Что произойдёт со спросом недели и с счётчиками в каждом случае?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-100",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 1,
+      "attributed_new": 1,
+      "duplicates": 0,
+      "conflicts": 0
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-100",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "duplicate"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-101",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 3,
+      "attributed_new": 2,
+      "duplicates": 1,
+      "conflicts": 0
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-05",
+      "demand": 100,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-100",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 101
+      },
+      "outcome": "conflict"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_rejections",
+      "index": 0,
+      "kind": "event",
+      "reason": "conflict",
+      "event_id": "e-100",
+      "detail": "event_id"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 4,
+      "attributed_new": 2,
+      "duplicates": 1,
+      "conflicts": 1
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-102",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 101
+      },
+      "outcome": "conflict"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_rejections",
+      "index": 0,
+      "kind": "event",
+      "reason": "conflict",
+      "event_id": "e-102",
+      "detail": "daily_pair"
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-05",
+      "demand": 100,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "note",
+      "text": "Восемь форм invalid_event: нет поля, лишнее поле, тип zone_id, неизвестная зона, отрицательный trip_count, неверная дата, дробный trip_count, числовой event_id."
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-200",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-201",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 1,
+        "note": "x"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-202",
+        "zone_id": "237",
+        "date": "2015-01-06",
+        "trip_count": 1
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-203",
+        "zone_id": 999,
+        "date": "2015-01-06",
+        "trip_count": 1
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-204",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": -1
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-205",
+        "zone_id": 237,
+        "date": "2015-13-01",
+        "trip_count": 1
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-206",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 1.5
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": 123,
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 1
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 13,
+      "invalid_events": 8
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-201",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 1,
+        "note": "x"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 14,
+      "invalid_events": 9
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-200",
+        "zone_id": 161,
+        "date": "2015-01-07",
+        "trip_count": 7
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 15,
+      "invalid_events": 9,
+      "attributed_new": 3
+    },
+    {
+      "op": "note",
+      "text": "Закрытие раньше конфликта пары: после closed_until = 2015-01-13 новый event_id с датой 2015-01-06 и другим trip_count даёт closed_past, а не daily_pair."
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-13"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-105",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 999
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-103",
+        "zone_id": 161,
+        "date": "2015-01-02",
+        "trip_count": 5
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-103",
+        "zone_id": 161,
+        "date": "2015-01-02",
+        "trip_count": 5
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-104",
+        "zone_id": 161,
+        "date": "2015-01-02",
+        "trip_count": 6
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 19,
+      "closed_past_rejected": 4,
+      "conflicts": 2
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-106",
+        "zone_id": 237,
+        "date": "2015-01-14",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 20,
+      "attributed_new": 4
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-id-1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-19"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-id-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-19",
+      "target_week_end": "2015-01-26",
+      "status": "ok",
+      "value": 35.26603752357629,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-19"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-id-1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-19"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "forecasts_written": 1
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-id-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-19",
+      "target_week_end": "2015-01-26",
+      "status": "ok",
+      "value": 35.26603752357629,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-19"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-id-1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-26"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "requests_conflict": 1,
+      "forecasts_written": 1
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-id-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-19",
+      "target_week_end": "2015-01-26",
+      "status": "ok",
+      "value": 35.26603752357629,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-19"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-p2",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-p3",
+        "as_of": "2015-01-19"
+      },
+      "via": "stream"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-p4",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-20"
+      },
+      "via": "http"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-p5",
+        "slice": "Zone 999",
+        "as_of": "2015-01-19"
+      },
+      "via": "stream"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "requests_invalid": 4,
+      "requests_conflict": 1
+    },
+    {
+      "op": "expect_rejections",
+      "index": 0,
+      "kind": "request",
+      "reason": "invalid_request",
+      "request_id": "r-p5"
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/forecasts/r-unknown",
+      "body": null,
+      "status": 404,
+      "code": "forecast_not_found"
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "event_conflict"
+      ]
+    },
+    {
+      "op": "note",
+      "text": "event_conflict: курсор conflicts + requests_conflict ушёл вперёд (2 конфликта событий + 1 заданий) — при следующем GET /monitor/report открывается алерт warning."
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status",
+      "fields": [
+        "drift.status"
+      ],
+      "values": {
+        "drift.status": "insufficient_data"
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "event_conflict"
+      ]
+    }
+  ]
+}

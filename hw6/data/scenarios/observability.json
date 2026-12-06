@@ -1,0 +1,159 @@
+{
+  "name": "observability",
+  "class": "метрики, Prometheus и Grafana (G1)",
+  "description": "GET /metrics в Prometheus exposition: семь обязательных семейств с объявленными словарями меток, значения согласованы с /monitor/report и /stream/status. Известное изменение состояния (задание, задержанное в after_receive) видно в Prometheus после scrape как pending = 1 и возвращается к 0; панели provisioned dashboard отвечают через datasource, а не статикой.",
+  "question": "Задание задержано в паузе. Какой ряд в Prometheus покажет это изменение и почему без scrape его не видно?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-g1",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-g1",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "duplicate"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-g2",
+        "zone_id": 237,
+        "date": "2015-01-06"
+      },
+      "outcome": "invalid_event"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-g1-1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_metrics"
+    },
+    {
+      "op": "pause",
+      "point": "after_receive",
+      "kind": "forecast"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-g1-2",
+        "slice": "Zone 161: Midtown Center",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_pending{stream=\"requests\"})",
+      "wait_scrape": true
+    },
+    {
+      "op": "resume"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_pending{stream=\"requests\"})"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_forecasts_total)"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_events_total)"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_events_total{kind=\"accepted\"})"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_events_total{kind=\"invalid_event\"})"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_events_total{kind=\"duplicate\"})"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_forecast_value_count)"
+    },
+    {
+      "op": "prometheus_query",
+      "query": "sum(hw6_alerts_open)"
+    },
+    {
+      "op": "grafana",
+      "dashboard": "provisioned",
+      "panels": [
+        "спрос",
+        "MAE",
+        "сдвиг",
+        "поток",
+        "алерты"
+      ]
+    }
+  ]
+}

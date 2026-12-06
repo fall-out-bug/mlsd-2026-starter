@@ -1,0 +1,10 @@
+# HW6 — пример scrape-конфига Prometheus (§12 TECHNICAL.md). Студент дополняет.
+# Поправьте имя сервиса и порт на те, где ваш monitor отдаёт GET /metrics.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: hw6-monitor
+    static_configs:
+      - targets: ["monitor:8084"]

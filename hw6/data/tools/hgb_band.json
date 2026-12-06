@@ -1,0 +1,28 @@
+{
+  "source": {
+    "tool": "band_hgb.py",
+    "library": "scikit-learn",
+    "scikit-learn": "1.9.1",
+    "python": "3.12.15",
+    "params": {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "random_state": 0
+    }
+  },
+  "mae": {
+    "proxy": {
+      "hgb": 3972.533309011131,
+      "hgb_lag52_zero": 6047.421931644945
+    },
+    "recommended_test": {
+      "hgb": 2098.0484147159345,
+      "hgb_lag52_zero": 2064.018194173583
+    },
+    "random_split": {
+      "hgb": 2727.688429009189,
+      "hgb_lag52_zero": 2727.688429009189
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# HW6 — пример провижининга dashboard Grafana. Студент дополняет.
+# dashboard.json монтируется в контейнер grafana под именем hw6.json
+# (например, ./grafana/dashboard.json:/etc/grafana/dashboards/hw6.json:ro).
+apiVersion: 1
+
+providers:
+  - name: hw6
+    orgId: 1
+    folder: HW6
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

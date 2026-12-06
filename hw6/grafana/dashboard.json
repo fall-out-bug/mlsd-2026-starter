@@ -1,0 +1,134 @@
+{
+  "uid": "hw6-forecast-example",
+  "title": "HW6 — пример dashboard (дополните)",
+  "tags": [
+    "hw6",
+    "hw6-forecast-v1",
+    "example"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "timeseries",
+      "title": "Спрос по срезам",
+      "description": "Пример: средний сохранённый прогноз по срезу. Дополните: гистограмма hw6_forecast_value_{bucket,_sum,_count}, счётчик hw6_forecasts_total, разрез по версиям.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hw6-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw6_forecast_value_sum",
+          "legendFormat": "{{auto}}"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "type": "timeseries",
+      "title": "MAE по версиям",
+      "description": "Пример: накопительная MAE зрелых прогнозов по (model_name, version). Дополните: порог quality_threshold как пороговую линию, отсутствие series при not_assessed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hw6-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw6_quality_mae",
+          "legendFormat": "{{auto}}"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "type": "timeseries",
+      "title": "Сдвиг входов",
+      "description": "Пример: half-L1 сдвига. Дополните: линия порога 0.20; series отсутствует, когда statistic = null.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hw6-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw6_drift_statistic",
+          "legendFormat": "{{auto}}"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "timeseries",
+      "title": "Здоровье потока",
+      "description": "Пример: неподтверждённые записи по потокам (events, requests). Дополните: связь с oldest_pending_idle_seconds и алертом stream_lag.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hw6-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw6_pending",
+          "legendFormat": "{{auto}}"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "type": "timeseries",
+      "title": "Открытые алерты",
+      "description": "Пример: открытые алерты по видам. Дополните: все пять kind, history acknowledgements.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hw6-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw6_alerts_open",
+          "legendFormat": "{{auto}}"
+        }
+      ]
+    }
+  ]
+}

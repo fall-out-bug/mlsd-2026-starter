@@ -1,0 +1,193 @@
+{
+  "name": "corpus_fixture",
+  "class": "обслуживание курсовой фикстуры на реальной истории (serve, §2.7)",
+  "description": "Открытая история подаётся в поток (feed_corpus.sh), устанавливается курсовая фикстура, пакет из 43 заданий на неделю 2016-09-26. Значения — ответ фикстуры на курсовых признаках этой недели (те же векторы, что в validation.json): сверка показывает, что система считает курсовую схему признаков по тем же определениям. Затем неделя закрывается реальными событиями: онлайн-MAE считается по фактам из потока, а не по validation.json.",
+  "question": "Значения фикстуры совпали с expected.json только после полной подачи истории до as_of. Что именно проверяет эта сверка и почему онлайн-MAE здесь не равен mae_active из evaluate?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "feed",
+      "source": "data/history/events.jsonl.gz",
+      "from": "2015-01-05",
+      "to": "2016-09-26",
+      "scale": 1
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "attributed_new": 166950,
+      "received_total": 166950,
+      "invalid_events": 0,
+      "conflicts": 0,
+      "closed_past_rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "op": "time",
+      "now": "2016-09-26",
+      "closed_until": "2016-09-26"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-fx",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-fx-<i>, i = 0…42",
+        "as_of": "2016-09-26",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecasts",
+      "prefix": "r-fx",
+      "count": 43,
+      "tolerance": 1e-09,
+      "values": {
+        "r-fx-0": 85814.21399598273,
+        "r-fx-1": 76507.89382453875,
+        "r-fx-2": 78088.31969277626,
+        "r-fx-3": 73559.9326703328,
+        "r-fx-4": 75880.02648743776,
+        "r-fx-5": 71743.11037152192,
+        "r-fx-6": 75579.98382452616,
+        "r-fx-7": 77869.5482676828,
+        "r-fx-8": 73663.74692917053,
+        "r-fx-9": 74114.16472840718,
+        "r-fx-10": 63513.79359118131,
+        "r-fx-11": 59256.15485359667,
+        "r-fx-12": 59033.515831496035,
+        "r-fx-13": 55613.635287782934,
+        "r-fx-14": 57197.74027569136,
+        "r-fx-15": 52743.7814181506,
+        "r-fx-16": 59430.651896348296,
+        "r-fx-17": 50978.86141417822,
+        "r-fx-18": 45325.86885645589,
+        "r-fx-19": 42295.18066027003,
+        "r-fx-20": 46680.968203823286,
+        "r-fx-21": 44248.46041599946,
+        "r-fx-22": 41164.832075826,
+        "r-fx-23": 39452.74727603109,
+        "r-fx-24": 39700.36264781801,
+        "r-fx-25": 39793.402050495715,
+        "r-fx-26": 37717.87225306315,
+        "r-fx-27": 34427.63500158621,
+        "r-fx-28": 35899.932075622,
+        "r-fx-29": 28540.37144621318,
+        "r-fx-30": 97449.82541990798,
+        "r-fx-31": 124417.81530857898,
+        "r-fx-32": 57080.85405630093,
+        "r-fx-33": 85962.66874324043,
+        "r-fx-34": 33586.06311666139,
+        "r-fx-35": 7957.029399887846,
+        "r-fx-36": 357.90816191014403,
+        "r-fx-37": 117067.98917675715,
+        "r-fx-38": 41017.764253052635,
+        "r-fx-39": 26638.791588390875,
+        "r-fx-40": 1827.9816043853502,
+        "r-fx-41": 126.30939573450729,
+        "r-fx-42": 32257.76307876737
+      }
+    },
+    {
+      "op": "expect_report",
+      "label": "labels, quality.by_version.course-fixture.1",
+      "fields": [
+        "labels",
+        "quality.by_version.course-fixture.1"
+      ],
+      "values": {
+        "labels": {
+          "matured": 0,
+          "immature": 43
+        },
+        "quality.by_version.course-fixture.1": {
+          "n": 0,
+          "mae": null,
+          "rmse": null,
+          "status": "not_assessed"
+        }
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "feed",
+      "source": "data/history/events.jsonl.gz",
+      "from": "2016-09-26",
+      "to": "2016-10-03",
+      "scale": 1
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2016-10-05",
+      "closed_until": "2016-10-05"
+    },
+    {
+      "op": "expect_report",
+      "label": "labels, quality.by_version.course-fixture.1",
+      "fields": [
+        "labels",
+        "quality.by_version.course-fixture.1"
+      ],
+      "values": {
+        "labels": {
+          "matured": 43,
+          "immature": 0
+        },
+        "quality.by_version.course-fixture.1": {
+          "n": 43,
+          "mae": 3430.1921586708518,
+          "rmse": 4707.905340622643,
+          "status": "insufficient_data"
+        }
+      }
+    },
+    {
+      "op": "note",
+      "text": "Онлайн-MAE фикстуры по реальным фактам недели 2016-09-26: 3430.192; mae_active той же фикстуры на validation.json (факты со сдвигом): 2631.406. Разные числа по построению: validate читает файл допуска, монитор — события потока."
+    }
+  ]
+}

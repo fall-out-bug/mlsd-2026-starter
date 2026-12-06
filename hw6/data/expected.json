@@ -1,0 +1,3392 @@
+{
+  "contract": "hw6-forecast-v1",
+  "method": "Независимый расчёт по тексту контракта (tools/scenarios.py): исходы событий и счётчики §6 (порядок: схема → идентичность → закрытие → суточная пара), недельный спрос §3, зрелость §9 (now и closed_until), MAE/RMSE по сохранённым value и версии на момент записи, сдвиг §10 (90 дней полных недель, half-L1 долей, заморозка), правило допуска §11 (<= на границе, 1e-9), триггер переобучения §11 (оконное n против накопительного). Значения прогнозов известны только для курсных кандидатов: weights.json, value = max(0, bias + Σ coefᵢ·xᵢ) на курсовых признаках (схема — в validation.json, определения — в SCENARIOS.md); для собственной модели студента ожидания структурные.",
+  "tolerance": 1e-09,
+  "course_candidates": {
+    "fixture": {
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "mae_validation": 2631.4057844035365,
+      "coefficients": [
+        0.16369777763747473,
+        0.10053368786548267,
+        0.1260991702924445,
+        0.06146200463686709,
+        0.19942489566933633,
+        0.12631794413839242,
+        0.08472162762836398,
+        0.10632779966947578,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bias": 0.0
+    },
+    "suitable": {
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "mae_validation": 2102.6718262198115,
+      "coefficients": [
+        0.4803068293784239,
+        0.0,
+        0.0,
+        0.0,
+        0.4599302230594579,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bias": 0.0
+    },
+    "unsuitable": {
+      "model_name": "course-candidate",
+      "model_version": "3",
+      "mae_validation": 3528.4978900832452,
+      "coefficients": [
+        0.2603478092876783,
+        0.1651201169710016,
+        0.19872886737851914,
+        -0.004144045386908505,
+        0.0,
+        0.1976990751693493,
+        0.1716943099445758,
+        -0.008217467975203238,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bias": 0.0
+    }
+  },
+  "validation_shift": 750,
+  "delta": 300,
+  "delta_edge": 528.733958183725,
+  "scenarios": {
+    "demand": {
+      "file": "scenarios/demand.json",
+      "class": "правильный недельный спрос (D1)",
+      "steps": 37,
+      "expectations": {
+        "2": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "3": {
+          "outcome": "accepted"
+        },
+        "4": {
+          "outcome": "accepted"
+        },
+        "5": {
+          "outcome": "accepted"
+        },
+        "6": {
+          "outcome": "accepted"
+        },
+        "7": {
+          "outcome": "accepted"
+        },
+        "8": {
+          "outcome": "accepted"
+        },
+        "9": {
+          "outcome": "accepted"
+        },
+        "10": {
+          "outcome": "accepted"
+        },
+        "11": {
+          "outcome": "accepted"
+        },
+        "12": {
+          "outcome": "accepted"
+        },
+        "13": {
+          "outcome": "accepted"
+        },
+        "14": {
+          "outcome": "accepted"
+        },
+        "15": {
+          "outcome": "accepted"
+        },
+        "16": {
+          "outcome": "accepted"
+        },
+        "17": {
+          "outcome": "accepted"
+        },
+        "19": {
+          "received_total": 15,
+          "attributed_new": 15,
+          "invalid_events": 0,
+          "conflicts": 0,
+          "closed_past_rejected": 0,
+          "duplicates": 0
+        },
+        "20": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "21": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-05",
+          "demand": 170,
+          "matured": true,
+          "label": 170
+        },
+        "22": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-12",
+          "demand": 40,
+          "matured": true,
+          "label": 40
+        },
+        "23": {
+          "slice": "Manhattan: Harlem",
+          "week": "2015-01-05",
+          "demand": 40,
+          "matured": true,
+          "label": 40
+        },
+        "24": {
+          "slice": "Airports (JFK/LGA/EWR)",
+          "week": "2015-01-12",
+          "demand": 6000,
+          "matured": true,
+          "label": 6000
+        },
+        "25": {
+          "slice": "Borough: Staten Island",
+          "week": "2015-01-19",
+          "demand": 5,
+          "matured": true,
+          "label": 5
+        },
+        "26": {
+          "slice": "Manhattan: Islands",
+          "week": "2015-01-05",
+          "demand": 0,
+          "matured": true,
+          "label": 0
+        },
+        "27": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-02-02",
+          "demand": 30,
+          "matured": false,
+          "label": null
+        },
+        "28": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-02-09",
+          "demand": 50,
+          "matured": false,
+          "label": null
+        },
+        "29": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-02-16",
+          "demand": 25,
+          "matured": false,
+          "label": null
+        },
+        "30": {
+          "status": 400,
+          "code": "invalid_request"
+        },
+        "31": {
+          "status": 400,
+          "code": "invalid_request"
+        },
+        "32": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "33": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-02-02",
+          "demand": 30,
+          "matured": true,
+          "label": 30
+        },
+        "34": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-02-09",
+          "demand": 50,
+          "matured": true,
+          "label": 50
+        },
+        "35": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-02-16",
+          "demand": 25,
+          "matured": true,
+          "label": 25
+        }
+      }
+    },
+    "identity": {
+      "file": "scenarios/identity.json",
+      "class": "защита от повторов и конфликты (P1–P4)",
+      "steps": 72,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "5": {
+          "outcome": "accepted"
+        },
+        "7": {
+          "received_total": 1,
+          "attributed_new": 1,
+          "duplicates": 0,
+          "conflicts": 0
+        },
+        "8": {
+          "outcome": "duplicate"
+        },
+        "9": {
+          "outcome": "accepted"
+        },
+        "11": {
+          "received_total": 3,
+          "attributed_new": 2,
+          "duplicates": 1,
+          "conflicts": 0
+        },
+        "12": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-05",
+          "demand": 100,
+          "matured": false,
+          "label": null
+        },
+        "13": {
+          "outcome": "conflict"
+        },
+        "15": {
+          "kind": "event",
+          "reason": "conflict",
+          "event_id": "e-100",
+          "detail": "event_id"
+        },
+        "16": {
+          "received_total": 4,
+          "attributed_new": 2,
+          "duplicates": 1,
+          "conflicts": 1
+        },
+        "17": {
+          "outcome": "conflict"
+        },
+        "19": {
+          "kind": "event",
+          "reason": "conflict",
+          "event_id": "e-102",
+          "detail": "daily_pair"
+        },
+        "20": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-05",
+          "demand": 100,
+          "matured": false,
+          "label": null
+        },
+        "22": {
+          "outcome": "invalid_event"
+        },
+        "23": {
+          "outcome": "invalid_event"
+        },
+        "24": {
+          "outcome": "invalid_event"
+        },
+        "25": {
+          "outcome": "invalid_event"
+        },
+        "26": {
+          "outcome": "invalid_event"
+        },
+        "27": {
+          "outcome": "invalid_event"
+        },
+        "28": {
+          "outcome": "invalid_event"
+        },
+        "29": {
+          "outcome": "invalid_event"
+        },
+        "31": {
+          "received_total": 13,
+          "invalid_events": 8
+        },
+        "32": {
+          "outcome": "invalid_event"
+        },
+        "34": {
+          "received_total": 14,
+          "invalid_events": 9
+        },
+        "35": {
+          "outcome": "accepted"
+        },
+        "37": {
+          "received_total": 15,
+          "invalid_events": 9,
+          "attributed_new": 3
+        },
+        "39": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "40": {
+          "outcome": "closed_past"
+        },
+        "41": {
+          "outcome": "closed_past"
+        },
+        "42": {
+          "outcome": "closed_past"
+        },
+        "43": {
+          "outcome": "closed_past"
+        },
+        "45": {
+          "received_total": 19,
+          "closed_past_rejected": 4,
+          "conflicts": 2
+        },
+        "46": {
+          "outcome": "accepted"
+        },
+        "48": {
+          "received_total": 20,
+          "attributed_new": 4
+        },
+        "49": {
+          "handler_outcome": "accepted"
+        },
+        "51": {
+          "request_id": "r-id-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-19",
+          "target_week_end": "2015-01-26",
+          "status": "ok",
+          "value": 35.26603752357629,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-19",
+          "http": 200
+        },
+        "52": {
+          "handler_outcome": "replay"
+        },
+        "54": {
+          "forecasts_written": 1
+        },
+        "55": {
+          "request_id": "r-id-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-19",
+          "target_week_end": "2015-01-26",
+          "status": "ok",
+          "value": 35.26603752357629,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-19",
+          "http": 200
+        },
+        "56": {
+          "handler_outcome": "conflict"
+        },
+        "58": {
+          "requests_conflict": 1,
+          "forecasts_written": 1
+        },
+        "59": {
+          "request_id": "r-id-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-19",
+          "target_week_end": "2015-01-26",
+          "status": "ok",
+          "value": 35.26603752357629,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-19",
+          "http": 200
+        },
+        "60": {
+          "handler_outcome": "invalid_request"
+        },
+        "61": {
+          "handler_outcome": "invalid_request"
+        },
+        "62": {
+          "handler_outcome": "invalid_request"
+        },
+        "63": {
+          "handler_outcome": "invalid_request"
+        },
+        "65": {
+          "requests_invalid": 4,
+          "requests_conflict": 1
+        },
+        "66": {
+          "kind": "request",
+          "reason": "invalid_request",
+          "request_id": "r-p5"
+        },
+        "67": {
+          "status": 404,
+          "code": "forecast_not_found"
+        },
+        "68": {
+          "open": [
+            "event_conflict"
+          ],
+          "severities": {
+            "event_conflict": "warning"
+          }
+        },
+        "70": {
+          "report.drift.status": "insufficient_data"
+        },
+        "71": {
+          "open": [
+            "event_conflict"
+          ],
+          "severities": {
+            "event_conflict": "warning"
+          }
+        }
+      }
+    },
+    "closure": {
+      "file": "scenarios/closure.json",
+      "class": "время, закрытие истории и опоздания (H1–H3)",
+      "steps": 42,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "outcome": "accepted"
+        },
+        "5": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "7": {
+          "handler_outcome": "accepted"
+        },
+        "9": {
+          "request_id": "r-c1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 20.79122325038775,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "10": {
+          "outcome": "accepted"
+        },
+        "12": {
+          "attributed_new": 2,
+          "closed_past_rejected": 0
+        },
+        "13": {
+          "handler_outcome": "accepted"
+        },
+        "15": {
+          "request_id": "r-c2",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 31.186834875581624,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "16": {
+          "request_id": "r-c1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 20.79122325038775,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200,
+          "unchanged": true
+        },
+        "17": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "18": {
+          "outcome": "closed_past"
+        },
+        "19": {
+          "outcome": "closed_past"
+        },
+        "20": {
+          "outcome": "closed_past"
+        },
+        "21": {
+          "outcome": "closed_past"
+        },
+        "23": {
+          "closed_past_rejected": 4,
+          "attributed_new": 2,
+          "conflicts": 0
+        },
+        "24": {
+          "status": 400,
+          "code": "invalid_request",
+          "now_unchanged": "2015-01-12",
+          "closed_until_unchanged": "2015-01-12"
+        },
+        "25": {
+          "status": 400,
+          "code": "invalid_request",
+          "now_unchanged": "2015-01-12",
+          "closed_until_unchanged": "2015-01-12"
+        },
+        "26": {
+          "status": 400,
+          "code": "invalid_request",
+          "now_unchanged": "2015-01-12",
+          "closed_until_unchanged": "2015-01-12"
+        },
+        "27": {
+          "status": 400,
+          "code": "invalid_request",
+          "now_unchanged": "2015-01-12",
+          "closed_until_unchanged": "2015-01-12"
+        },
+        "28": {
+          "closed_past_rejected": 4
+        },
+        "29": {
+          "model_name": "course-fixture",
+          "model_version": "1"
+        },
+        "30": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "31": {
+          "outcome": "accepted"
+        },
+        "32": {
+          "outcome": "accepted"
+        },
+        "34": {
+          "attributed_new": 4
+        },
+        "35": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "36": {
+          "outcome": "closed_past"
+        },
+        "38": {
+          "closed_past_rejected": 5
+        },
+        "39": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-12",
+          "demand": 11,
+          "matured": true,
+          "label": 11
+        },
+        "40": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-19",
+          "demand": 13,
+          "matured": false,
+          "label": null
+        },
+        "41": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-05",
+          "demand": 150,
+          "matured": true,
+          "label": 150
+        }
+      }
+    },
+    "maturity": {
+      "file": "scenarios/maturity.json",
+      "class": "зрелость периода (M1–M2)",
+      "steps": 25,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "outcome": "accepted"
+        },
+        "5": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "7": {
+          "handler_outcome": "accepted"
+        },
+        "8": {
+          "handler_outcome": "accepted"
+        },
+        "10": {
+          "request_id": "r-m1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 20.79122325038775,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "11": {
+          "request_id": "r-m2",
+          "slice": "Airports (JFK/LGA/EWR)",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "12": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "13": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-12",
+          "demand": 0,
+          "matured": false,
+          "label": null
+        },
+        "14": {
+          "report.labels": {
+            "matured": 0,
+            "immature": 2
+          },
+          "report.quality.by_version": {
+            "course-fixture": {
+              "1": {
+                "n": 0,
+                "mae": null,
+                "rmse": null,
+                "status": "not_assessed"
+              }
+            }
+          }
+        },
+        "15": {
+          "open": [],
+          "severities": {}
+        },
+        "16": {
+          "outcome": "accepted"
+        },
+        "18": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-12",
+          "demand": 300,
+          "matured": false,
+          "label": null
+        },
+        "19": {
+          "request_id": "r-m1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 20.79122325038775,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "20": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "21": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-12",
+          "demand": 300,
+          "matured": true,
+          "label": 300
+        },
+        "22": {
+          "slice": "Airports (JFK/LGA/EWR)",
+          "week": "2015-01-12",
+          "demand": 0,
+          "matured": true,
+          "label": 0
+        },
+        "23": {
+          "report.labels": {
+            "matured": 2,
+            "immature": 0
+          },
+          "report.quality.by_version": {
+            "course-fixture": {
+              "1": {
+                "n": 2,
+                "mae": 139.60438837480612,
+                "rmse": 197.43041940645168,
+                "status": "insufficient_data"
+              }
+            }
+          }
+        },
+        "24": {
+          "open": [],
+          "severities": {}
+        }
+      }
+    },
+    "corpus_fixture": {
+      "file": "scenarios/corpus_fixture.json",
+      "class": "обслуживание курсовой фикстуры на реальной истории (serve, §2.7)",
+      "steps": 18,
+      "expectations": {
+        "3": {
+          "attributed_new": 166950,
+          "received_total": 166950,
+          "invalid_events": 0,
+          "conflicts": 0,
+          "closed_past_rejected": 0,
+          "duplicates": 0
+        },
+        "4": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "6": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "7": {
+          "status": 200,
+          "code": null
+        },
+        "8": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "10": {
+          "values": {
+            "r-fx-0": 85814.21399598273,
+            "r-fx-1": 76507.89382453875,
+            "r-fx-2": 78088.31969277626,
+            "r-fx-3": 73559.9326703328,
+            "r-fx-4": 75880.02648743776,
+            "r-fx-5": 71743.11037152192,
+            "r-fx-6": 75579.98382452616,
+            "r-fx-7": 77869.5482676828,
+            "r-fx-8": 73663.74692917053,
+            "r-fx-9": 74114.16472840718,
+            "r-fx-10": 63513.79359118131,
+            "r-fx-11": 59256.15485359667,
+            "r-fx-12": 59033.515831496035,
+            "r-fx-13": 55613.635287782934,
+            "r-fx-14": 57197.74027569136,
+            "r-fx-15": 52743.7814181506,
+            "r-fx-16": 59430.651896348296,
+            "r-fx-17": 50978.86141417822,
+            "r-fx-18": 45325.86885645589,
+            "r-fx-19": 42295.18066027003,
+            "r-fx-20": 46680.968203823286,
+            "r-fx-21": 44248.46041599946,
+            "r-fx-22": 41164.832075826,
+            "r-fx-23": 39452.74727603109,
+            "r-fx-24": 39700.36264781801,
+            "r-fx-25": 39793.402050495715,
+            "r-fx-26": 37717.87225306315,
+            "r-fx-27": 34427.63500158621,
+            "r-fx-28": 35899.932075622,
+            "r-fx-29": 28540.37144621318,
+            "r-fx-30": 97449.82541990798,
+            "r-fx-31": 124417.81530857898,
+            "r-fx-32": 57080.85405630093,
+            "r-fx-33": 85962.66874324043,
+            "r-fx-34": 33586.06311666139,
+            "r-fx-35": 7957.029399887846,
+            "r-fx-36": 357.90816191014403,
+            "r-fx-37": 117067.98917675715,
+            "r-fx-38": 41017.764253052635,
+            "r-fx-39": 26638.791588390875,
+            "r-fx-40": 1827.9816043853502,
+            "r-fx-41": 126.30939573450729,
+            "r-fx-42": 32257.76307876737
+          },
+          "tolerance": 1e-09
+        },
+        "11": {
+          "report.labels": {
+            "matured": 0,
+            "immature": 43
+          },
+          "report.quality.by_version.course-fixture.1": {
+            "n": 0,
+            "mae": null,
+            "rmse": null,
+            "status": "not_assessed"
+          }
+        },
+        "12": {
+          "open": [],
+          "severities": {}
+        },
+        "15": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "16": {
+          "report.labels": {
+            "matured": 43,
+            "immature": 0
+          },
+          "report.quality.by_version.course-fixture.1": {
+            "n": 43,
+            "mae": 3430.1921586708518,
+            "rmse": 4707.905340622643,
+            "status": "insufficient_data"
+          }
+        }
+      }
+    },
+    "quality": {
+      "file": "scenarios/quality.json",
+      "class": "качество по сохранённым прогнозам, две версии (Q1)",
+      "steps": 25,
+      "expectations": {
+        "3": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "5": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "6": {
+          "status": 200,
+          "code": null
+        },
+        "7": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "9": {
+          "values": {
+            "r-q1-0": 85814.21399598273,
+            "r-q1-1": 76507.89382453875,
+            "r-q1-2": 78088.31969277626,
+            "r-q1-3": 73559.9326703328,
+            "r-q1-4": 75880.02648743776,
+            "r-q1-5": 71743.11037152192,
+            "r-q1-6": 75579.98382452616,
+            "r-q1-7": 77869.5482676828,
+            "r-q1-8": 73663.74692917053,
+            "r-q1-9": 74114.16472840718,
+            "r-q1-10": 63513.79359118131,
+            "r-q1-11": 59256.15485359667,
+            "r-q1-12": 59033.515831496035,
+            "r-q1-13": 55613.635287782934,
+            "r-q1-14": 57197.74027569136,
+            "r-q1-15": 52743.7814181506,
+            "r-q1-16": 59430.651896348296,
+            "r-q1-17": 50978.86141417822,
+            "r-q1-18": 45325.86885645589,
+            "r-q1-19": 42295.18066027003,
+            "r-q1-20": 46680.968203823286,
+            "r-q1-21": 44248.46041599946,
+            "r-q1-22": 41164.832075826,
+            "r-q1-23": 39452.74727603109,
+            "r-q1-24": 39700.36264781801,
+            "r-q1-25": 39793.402050495715,
+            "r-q1-26": 37717.87225306315,
+            "r-q1-27": 34427.63500158621,
+            "r-q1-28": 35899.932075622,
+            "r-q1-29": 28540.37144621318,
+            "r-q1-30": 97449.82541990798,
+            "r-q1-31": 124417.81530857898,
+            "r-q1-32": 57080.85405630093,
+            "r-q1-33": 85962.66874324043,
+            "r-q1-34": 33586.06311666139,
+            "r-q1-35": 7957.029399887846,
+            "r-q1-36": 357.90816191014403,
+            "r-q1-37": 117067.98917675715,
+            "r-q1-38": 41017.764253052635,
+            "r-q1-39": 26638.791588390875,
+            "r-q1-40": 1827.9816043853502,
+            "r-q1-41": 126.30939573450729,
+            "r-q1-42": 32257.76307876737
+          },
+          "tolerance": 1e-09
+        },
+        "10": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "12": {
+          "status": 200,
+          "evaluation_id": "ev-q1",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "13": {
+          "status": 200,
+          "code": null
+        },
+        "14": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "15": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "17": {
+          "values": {
+            "r-q2-0": 91051.64823751713,
+            "r-q2-1": 82577.76036136589,
+            "r-q2-2": 82968.70097333624,
+            "r-q2-3": 77884.3530588366,
+            "r-q2-4": 79600.25363475631,
+            "r-q2-5": 77903.4402523683,
+            "r-q2-6": 80602.30770180695,
+            "r-q2-7": 80155.46500093458,
+            "r-q2-8": 78316.04705423131,
+            "r-q2-9": 77659.23756408473,
+            "r-q2-10": 69147.48410378027,
+            "r-q2-11": 64342.29635570712,
+            "r-q2-12": 63395.83565227855,
+            "r-q2-13": 59089.270443843954,
+            "r-q2-14": 60620.45958520397,
+            "r-q2-15": 56416.08626561551,
+            "r-q2-16": 62537.41662474316,
+            "r-q2-17": 54730.351845348254,
+            "r-q2-18": 49026.55074943167,
+            "r-q2-19": 46696.87332577269,
+            "r-q2-20": 49666.328177886004,
+            "r-q2-21": 45765.296206812054,
+            "r-q2-22": 44611.06071021059,
+            "r-q2-23": 42159.24263801507,
+            "r-q2-24": 42767.24418220681,
+            "r-q2-25": 43467.77321542179,
+            "r-q2-26": 40084.09868678297,
+            "r-q2-27": 38182.85792243245,
+            "r-q2-28": 39326.34335696092,
+            "r-q2-29": 31609.13957445607,
+            "r-q2-30": 100145.6267341006,
+            "r-q2-31": 127882.99832902421,
+            "r-q2-32": 60193.55992638077,
+            "r-q2-33": 89798.15498246023,
+            "r-q2-34": 34683.56910112873,
+            "r-q2-35": 9738.122352876615,
+            "r-q2-36": 2725.2609654192165,
+            "r-q2-37": 121707.68442027786,
+            "r-q2-38": 44177.57066029805,
+            "r-q2-39": 28410.683013425238,
+            "r-q2-40": 4093.1515955880595,
+            "r-q2-41": 2481.369876762298,
+            "r-q2-42": 35263.15693215256
+          },
+          "tolerance": 1e-09
+        },
+        "18": {
+          "report.labels": {
+            "matured": 0,
+            "immature": 86
+          },
+          "report.quality.by_version": {
+            "course-fixture": {
+              "1": {
+                "n": 0,
+                "mae": null,
+                "rmse": null,
+                "status": "not_assessed"
+              }
+            },
+            "course-candidate": {
+              "2": {
+                "n": 0,
+                "mae": null,
+                "rmse": null,
+                "status": "not_assessed"
+              }
+            }
+          },
+          "report.forecasts.total": 86
+        },
+        "19": {
+          "open": [],
+          "severities": {}
+        },
+        "20": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 1000"
+        },
+        "22": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "23": {
+          "report.labels": {
+            "matured": 86,
+            "immature": 0
+          },
+          "report.quality.by_version": {
+            "course-fixture": {
+              "1": {
+                "n": 43,
+                "mae": 5000.05879935856,
+                "rmse": 5000.058804971454,
+                "status": "insufficient_data"
+              }
+            },
+            "course-candidate": {
+              "2": {
+                "n": 43,
+                "mae": 999.9271546036668,
+                "rmse": 999.927197420019,
+                "status": "insufficient_data"
+              }
+            }
+          },
+          "report.forecasts": {
+            "total": 86,
+            "by_version": {
+              "course-fixture": {
+                "1": {
+                  "count": 43,
+                  "mean_value": 53990.3598052926,
+                  "histogram": [
+                    0,
+                    2,
+                    2,
+                    16,
+                    23
+                  ]
+                }
+              },
+              "course-candidate": {
+                "2": {
+                  "count": 43,
+                  "mean_value": 57527.02633376843,
+                  "histogram": [
+                    0,
+                    0,
+                    4,
+                    16,
+                    23
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "24": {
+          "open": [],
+          "severities": {}
+        }
+      }
+    },
+    "drift": {
+      "file": "scenarios/drift.json",
+      "class": "сигнал сдвига и заморозка эталона (S1)",
+      "steps": 18,
+      "expectations": {
+        "3": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "4": {
+          "report.drift.status": "ok",
+          "report.drift.statistic": 0.013565891472868241,
+          "report.drift.reference.n": 516,
+          "report.drift.current.n": 516,
+          "report.drift.reference.frozen": false,
+          "report.drift.reference.bins": [
+            0.0,
+            0.046511627906976744,
+            0.046511627906976744,
+            0.375968992248062,
+            0.5310077519379846
+          ],
+          "report.drift.current.bins": [
+            0.0,
+            0.046511627906976744,
+            0.046511627906976744,
+            0.38953488372093026,
+            0.5174418604651163
+          ]
+        },
+        "5": {
+          "open": [],
+          "severities": {}
+        },
+        "9": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "10": {
+          "report.drift.status": "ok",
+          "report.drift.statistic": 0.23449612403100772,
+          "report.drift.reference.frozen": true,
+          "report.drift.current.n": 516,
+          "report.drift.current.bins": [
+            0.0,
+            0.031007751937984496,
+            0.046511627906976744,
+            0.1569767441860465,
+            0.7655038759689923
+          ]
+        },
+        "11": {
+          "open": [],
+          "severities": {}
+        },
+        "12": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "13": {
+          "report.drift.status": "drift",
+          "report.drift.statistic": 0.23449612403100772,
+          "report.drift.reference.frozen": true
+        },
+        "14": {
+          "open": [
+            "drift"
+          ],
+          "severities": {
+            "drift": "critical"
+          }
+        },
+        "16": {
+          "report.quality.by_version": {},
+          "report.labels": {
+            "matured": 0,
+            "immature": 0
+          }
+        },
+        "17": {
+          "status": 200,
+          "code": null
+        }
+      }
+    },
+    "alerts": {
+      "file": "scenarios/alerts.json",
+      "class": "алерты и подтверждения (input_quality, event_conflict, stream_lag, ack)",
+      "steps": 114,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "6": {
+          "outcome": "accepted"
+        },
+        "7": {
+          "outcome": "accepted"
+        },
+        "8": {
+          "outcome": "accepted"
+        },
+        "9": {
+          "outcome": "accepted"
+        },
+        "10": {
+          "outcome": "accepted"
+        },
+        "11": {
+          "outcome": "invalid_event"
+        },
+        "12": {
+          "outcome": "invalid_event"
+        },
+        "13": {
+          "outcome": "invalid_event"
+        },
+        "14": {
+          "outcome": "invalid_event"
+        },
+        "15": {
+          "outcome": "invalid_event"
+        },
+        "17": {
+          "received_total": 10,
+          "invalid_events": 5,
+          "attributed_new": 5
+        },
+        "18": {
+          "report.input_quality.since_last_advance": {
+            "received": 10,
+            "invalid_events": 5
+          }
+        },
+        "19": {
+          "open": [],
+          "severities": {}
+        },
+        "20": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "21": {
+          "open": [],
+          "severities": {}
+        },
+        "22": {
+          "report.input_quality.since_last_advance": {
+            "received": 0,
+            "invalid_events": 0
+          }
+        },
+        "24": {
+          "outcome": "accepted"
+        },
+        "25": {
+          "outcome": "accepted"
+        },
+        "26": {
+          "outcome": "accepted"
+        },
+        "27": {
+          "outcome": "accepted"
+        },
+        "28": {
+          "outcome": "accepted"
+        },
+        "29": {
+          "outcome": "accepted"
+        },
+        "30": {
+          "outcome": "accepted"
+        },
+        "31": {
+          "outcome": "accepted"
+        },
+        "32": {
+          "outcome": "accepted"
+        },
+        "33": {
+          "outcome": "accepted"
+        },
+        "34": {
+          "outcome": "accepted"
+        },
+        "35": {
+          "outcome": "accepted"
+        },
+        "36": {
+          "outcome": "accepted"
+        },
+        "37": {
+          "outcome": "accepted"
+        },
+        "38": {
+          "outcome": "accepted"
+        },
+        "39": {
+          "outcome": "accepted"
+        },
+        "40": {
+          "outcome": "accepted"
+        },
+        "41": {
+          "outcome": "accepted"
+        },
+        "42": {
+          "outcome": "accepted"
+        },
+        "43": {
+          "outcome": "invalid_event"
+        },
+        "45": {
+          "received_total": 30,
+          "invalid_events": 6,
+          "attributed_new": 24
+        },
+        "46": {
+          "report.input_quality.since_last_advance": {
+            "received": 20,
+            "invalid_events": 1
+          }
+        },
+        "47": {
+          "open": [],
+          "severities": {}
+        },
+        "48": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "49": {
+          "open": [
+            "input_quality"
+          ],
+          "severities": {
+            "input_quality": "warning"
+          }
+        },
+        "50": {
+          "report.input_quality.since_last_advance": {
+            "received": 0,
+            "invalid_events": 0
+          }
+        },
+        "51": {
+          "status_after": "acknowledged",
+          "repeat_same_acked_at": true
+        },
+        "52": {
+          "status": 404,
+          "code": "alert_not_found"
+        },
+        "53": {
+          "open": [],
+          "severities": {}
+        },
+        "55": {
+          "outcome": "accepted"
+        },
+        "56": {
+          "outcome": "accepted"
+        },
+        "57": {
+          "outcome": "accepted"
+        },
+        "58": {
+          "outcome": "accepted"
+        },
+        "59": {
+          "outcome": "accepted"
+        },
+        "60": {
+          "outcome": "accepted"
+        },
+        "61": {
+          "outcome": "accepted"
+        },
+        "62": {
+          "outcome": "accepted"
+        },
+        "63": {
+          "outcome": "accepted"
+        },
+        "64": {
+          "outcome": "accepted"
+        },
+        "65": {
+          "outcome": "accepted"
+        },
+        "66": {
+          "outcome": "accepted"
+        },
+        "67": {
+          "outcome": "accepted"
+        },
+        "68": {
+          "outcome": "accepted"
+        },
+        "69": {
+          "outcome": "accepted"
+        },
+        "70": {
+          "outcome": "accepted"
+        },
+        "71": {
+          "outcome": "accepted"
+        },
+        "72": {
+          "outcome": "accepted"
+        },
+        "73": {
+          "outcome": "accepted"
+        },
+        "74": {
+          "outcome": "accepted"
+        },
+        "75": {
+          "outcome": "accepted"
+        },
+        "76": {
+          "outcome": "accepted"
+        },
+        "77": {
+          "outcome": "accepted"
+        },
+        "78": {
+          "outcome": "invalid_event"
+        },
+        "80": {
+          "received_total": 54,
+          "invalid_events": 7,
+          "attributed_new": 47
+        },
+        "81": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "82": {
+          "open": [],
+          "severities": {}
+        },
+        "84": {
+          "outcome": "conflict"
+        },
+        "86": {
+          "conflicts": 1
+        },
+        "87": {
+          "open": [],
+          "severities": {}
+        },
+        "88": {
+          "report.drift.status": "insufficient_data"
+        },
+        "89": {
+          "open": [
+            "event_conflict"
+          ],
+          "severities": {
+            "event_conflict": "warning"
+          }
+        },
+        "90": {
+          "status_after": "acknowledged"
+        },
+        "92": {
+          "outcome": "conflict"
+        },
+        "93": {
+          "outcome": "conflict"
+        },
+        "94": {
+          "outcome": "conflict"
+        },
+        "96": {
+          "conflicts": 4
+        },
+        "97": {
+          "report.drift.status": "insufficient_data"
+        },
+        "98": {
+          "open": [
+            "event_conflict"
+          ],
+          "severities": {
+            "event_conflict": "warning"
+          }
+        },
+        "99": {
+          "status_after": "acknowledged"
+        },
+        "100": {
+          "open": [],
+          "severities": {}
+        },
+        "103": {
+          "events_pending": 1,
+          "received_total_unchanged": 58
+        },
+        "104": {
+          "armed": false,
+          "paused_at": "UTC ISO, не null",
+          "detail": {
+            "id": "ID записи потока",
+            "event_id": "e-lag-1",
+            "request_id": null
+          }
+        },
+        "105": {
+          "oldest_pending_idle_seconds_min": 120.0,
+          "events_pending": 1
+        },
+        "106": {
+          "open": [
+            "stream_lag"
+          ],
+          "severities": {
+            "stream_lag": "warning"
+          }
+        },
+        "109": {
+          "received_total": 59,
+          "attributed_new": 48,
+          "duplicates": 0
+        },
+        "110": {
+          "open": [
+            "stream_lag"
+          ],
+          "severities": {
+            "stream_lag": "warning"
+          }
+        },
+        "111": {
+          "status_after": "acknowledged"
+        },
+        "112": {
+          "report.drift.status": "insufficient_data"
+        },
+        "113": {
+          "open": [],
+          "severities": {}
+        }
+      }
+    },
+    "admission": {
+      "file": "scenarios/admission.json",
+      "class": "допуск обеих ветвей и граница delta (E1–E3)",
+      "steps": 37,
+      "expectations": {
+        "3": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "5": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "6": {
+          "http": 200,
+          "value": 85814.21399598273,
+          "note": "вектор — record 0 validation.json"
+        },
+        "7": {
+          "http": 409,
+          "code": "incompatible_model",
+          "note": "размерность 10 вместо 11"
+        },
+        "8": {
+          "status": 200,
+          "code": null
+        },
+        "9": {
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "previous_version": null,
+          "last_evaluation": null,
+          "failure_streak": 0
+        },
+        "10": {
+          "status": 409,
+          "code": "candidate_not_admitted"
+        },
+        "11": {
+          "status": 409,
+          "code": "candidate_not_admitted"
+        },
+        "12": {
+          "status": 200,
+          "evaluation_id": "ev-1",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "13": {
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "last_evaluation_decision": "admit"
+        },
+        "14": {
+          "status": 200,
+          "evaluation_id": "ev-2",
+          "model_name": "course-candidate",
+          "candidate_version": "3",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "reject",
+          "mae_candidate": 3528.4978900832452,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": "delta_not_met"
+        },
+        "15": {
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "last_evaluation_decision": "reject"
+        },
+        "16": {
+          "status": 200,
+          "evaluation_id": "ev-1",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "17": {
+          "status": 409,
+          "code": "conflict"
+        },
+        "18": {
+          "status": 404,
+          "code": "model_not_found"
+        },
+        "19": {
+          "status": 409,
+          "code": "candidate_not_admitted"
+        },
+        "20": {
+          "status": 200,
+          "code": null
+        },
+        "21": {
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "previous_model_name": "course-fixture",
+          "previous_version": "1"
+        },
+        "22": {
+          "status": 200,
+          "code": null
+        },
+        "23": {
+          "status": 409,
+          "code": "conflict"
+        },
+        "25": {
+          "status": 200,
+          "code": null
+        },
+        "26": {
+          "status": 409,
+          "code": "candidate_not_admitted"
+        },
+        "27": {
+          "status": 200,
+          "evaluation_id": "ev-3",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "28": {
+          "status": 200,
+          "code": null
+        },
+        "29": {
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "previous_model_name": "course-fixture",
+          "previous_version": "1"
+        },
+        "31": {
+          "delta": 528.733958183725
+        },
+        "32": {
+          "status": 200,
+          "evaluation_id": "ev-edge-ровно",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 528.733958183725,
+          "reason": null
+        },
+        "33": {
+          "delta": 528.733959183725
+        },
+        "34": {
+          "status": 200,
+          "evaluation_id": "ev-edge-+1e-6",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "reject",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 528.733959183725,
+          "reason": "delta_not_met"
+        },
+        "35": {
+          "delta": 528.733957183725
+        },
+        "36": {
+          "status": 200,
+          "evaluation_id": "ev-edge-−1e-6",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 528.733957183725,
+          "reason": null
+        }
+      }
+    },
+    "retrain": {
+      "file": "scenarios/retrain.json",
+      "class": "настоящее переобучение и свой кандидат (T1, V1–V2)",
+      "steps": 11,
+      "expectations": {
+        "2": {
+          "model_version": "1",
+          "previous_version": null,
+          "failure_streak": 0
+        },
+        "3": {
+          "http": 200,
+          "fields": [
+            "run_id",
+            "model_name",
+            "candidate_version",
+            "evaluation_id",
+            "decision",
+            "reason"
+          ],
+          "run_id": "непустая строка",
+          "candidate_version": "следующая свободная версия (обычно '2')",
+          "decision": [
+            "admit",
+            "reject"
+          ],
+          "reason": null
+        },
+        "4": {
+          "experiment": "hw6",
+          "exactly_one_new_run": true
+        },
+        "5": {
+          "hashes_match_manifest": true,
+          "files": 3
+        },
+        "6": {
+          "model_version": "1",
+          "last_evaluation": "обновилось по завершении оценки"
+        },
+        "7": {
+          "address": "host:port из GET /model/components",
+          "predict_twice_equal": true,
+          "tolerance": 1e-09,
+          "value_min": 0
+        },
+        "8": {
+          "note": "активация только по действительному evaluation_id; после reject — остаётся v1"
+        },
+        "10": {
+          "status": 200,
+          "code": null
+        }
+      }
+    },
+    "launch_policy": {
+      "file": "scenarios/launch_policy.json",
+      "class": "политика запуска переобучения A–E и расхождение счётчиков n (R1–R6)",
+      "steps": 44,
+      "expectations": {
+        "3": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "5": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "7": {
+          "status": 200,
+          "retrain": null,
+          "quality_n": 43,
+          "quality_mae_between": [
+            4999.5,
+            5000.5
+          ],
+          "quality_status": "insufficient_data",
+          "quality_alert_open": false
+        },
+        "8": {
+          "open": [],
+          "severities": {}
+        },
+        "9": {
+          "open": [],
+          "severities": {}
+        },
+        "10": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "12": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "14": {
+          "status": 200,
+          "retrain": null,
+          "quality_n": 86,
+          "quality_mae_between": [
+            4999.5,
+            5000.5
+          ],
+          "quality_status": "insufficient_data",
+          "quality_alert_open": false
+        },
+        "15": {
+          "open": [],
+          "severities": {}
+        },
+        "16": {
+          "open": [],
+          "severities": {}
+        },
+        "17": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "19": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "21": {
+          "status": 200,
+          "retrain": null,
+          "quality_n": 129,
+          "quality_mae_between": [
+            4999.5,
+            5000.5
+          ],
+          "quality_status": "insufficient_data",
+          "quality_alert_open": false
+        },
+        "22": {
+          "open": [],
+          "severities": {}
+        },
+        "23": {
+          "open": [],
+          "severities": {}
+        },
+        "24": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "26": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "28": {
+          "status": 200,
+          "retrain": null,
+          "quality_n": 172,
+          "quality_mae_between": [
+            4999.5,
+            5000.5
+          ],
+          "quality_status": "insufficient_data",
+          "quality_alert_open": false
+        },
+        "29": {
+          "open": [],
+          "severities": {}
+        },
+        "30": {
+          "open": [],
+          "severities": {}
+        },
+        "31": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "33": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "35": {
+          "status": 200,
+          "retrain": {
+            "run_id": "строка",
+            "trigger": "auto",
+            "decision": [
+              "admit",
+              "reject"
+            ]
+          },
+          "quality_n": 215,
+          "quality_mae_between": [
+            4999.5,
+            5000.5
+          ],
+          "quality_status": "degraded",
+          "quality_alert_open": true
+        },
+        "36": {
+          "open": [
+            "quality"
+          ],
+          "severities": {
+            "quality": "warning"
+          }
+        },
+        "37": {
+          "open": [
+            "quality"
+          ],
+          "severities": {
+            "quality": "warning"
+          }
+        },
+        "38": {
+          "report.labels": {
+            "matured": 215,
+            "immature": 0
+          },
+          "report.quality.by_version": {
+            "student-model": {
+              "1": {
+                "n": 215,
+                "mae": null,
+                "rmse": null,
+                "status": null
+              }
+            }
+          }
+        },
+        "39": {
+          "status": 200,
+          "retrain": null,
+          "note": "E: то же время — окно не изменилось, нового вызова политики нет"
+        },
+        "40": {
+          "status": 200,
+          "retrain": null,
+          "window_matured": 86,
+          "cumulative_n": 215,
+          "quality_alert_open": true,
+          "note": "R6: в окне [now−90, now) осталось 2 недели плохих (86 < 200), накопительно 215 ≥ 200 — алерт есть, запуска нет"
+        },
+        "41": {
+          "open": [
+            "quality"
+          ],
+          "severities": {
+            "quality": "warning"
+          }
+        },
+        "42": {
+          "open": [
+            "quality"
+          ],
+          "severities": {
+            "quality": "warning"
+          }
+        }
+      }
+    },
+    "retrain_disabled": {
+      "file": "scenarios/retrain_disabled.json",
+      "class": "отключённое переобучение (инвариант скора)",
+      "steps": 34,
+      "expectations": {
+        "1": {
+          "policy": {
+            "retrain_enabled": false
+          }
+        },
+        "3": {
+          "note": "зафиксируйте до эксперимента"
+        },
+        "4": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "6": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "8": {
+          "status": 200,
+          "retrain": null,
+          "note": "поле retrain всегда null при retrain_enabled: false"
+        },
+        "9": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "11": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "13": {
+          "status": 200,
+          "retrain": null,
+          "note": "поле retrain всегда null при retrain_enabled: false"
+        },
+        "14": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "16": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "18": {
+          "status": 200,
+          "retrain": null,
+          "note": "поле retrain всегда null при retrain_enabled: false"
+        },
+        "19": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "21": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "23": {
+          "status": 200,
+          "retrain": null,
+          "note": "поле retrain всегда null при retrain_enabled: false"
+        },
+        "24": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "26": {
+          "tool": "data/tools/week_events.py",
+          "events": 43,
+          "demand": "round(value) + 5000"
+        },
+        "28": {
+          "status": 200,
+          "retrain": null,
+          "note": "поле retrain всегда null при retrain_enabled: false"
+        },
+        "29": {
+          "http": 200,
+          "run_id": null,
+          "model_name": null,
+          "candidate_version": null,
+          "evaluation_id": null,
+          "decision": "reject",
+          "reason": "retrain_disabled"
+        },
+        "30": {
+          "unchanged": true,
+          "new_runs": 0
+        },
+        "31": {
+          "unchanged": true,
+          "new_versions": 0
+        },
+        "32": {
+          "status": 409,
+          "code": "candidate_not_admitted"
+        },
+        "33": {
+          "model_version": "1"
+        }
+      }
+    },
+    "batch_boundary": {
+      "file": "scenarios/batch_boundary.json",
+      "class": "граница пакета и единый момент фиксации",
+      "steps": 28,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "status": 200,
+          "evaluation_id": "ev-b",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "5": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "6": {
+          "http": 202,
+          "results": [
+            {
+              "request_id": "r-b1-1",
+              "status": "queued"
+            },
+            {
+              "request_id": "r-b1-2",
+              "status": "queued"
+            }
+          ]
+        },
+        "8": {
+          "request_id": "r-b1-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "9": {
+          "request_id": "r-b1-2",
+          "slice": "Zone 161: Midtown Center",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "11": {
+          "http": 202,
+          "results": [
+            {
+              "request_id": "r-b1-1",
+              "status": "ok"
+            },
+            {
+              "request_id": "r-b1-1",
+              "status": "conflict"
+            },
+            {
+              "request_id": "r-b2-1",
+              "status": "queued"
+            },
+            {
+              "request_id": "r-b2-2",
+              "status": "queued"
+            },
+            {
+              "request_id": "r-b2-3",
+              "status": "queued"
+            }
+          ]
+        },
+        "12": {
+          "paused_at": "UTC ISO, не null",
+          "detail": {
+            "request_id": "r-b2-1",
+            "model_name": "course-fixture",
+            "model_version": "1",
+            "slice": "Zone 237: Upper East Side South",
+            "features": "не раскрываются"
+          }
+        },
+        "13": {
+          "status": "pending",
+          "http": 200
+        },
+        "14": {
+          "requests_conflict": 1
+        },
+        "15": {
+          "status": 200,
+          "code": null
+        },
+        "19": {
+          "request_id": "r-b2-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "20": {
+          "request_id": "r-b2-2",
+          "slice": "Manhattan: Harlem",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "21": {
+          "request_id": "r-b2-3",
+          "slice": "Airports (JFK/LGA/EWR)",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "22": {
+          "request_id": "r-b1-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "23": {
+          "forecasts_written": 5,
+          "requests_conflict": 1
+        },
+        "24": {
+          "batch_id_on_records": "записи пакета b-2 несут поле batch_id = 'b-2', одиночные — нет"
+        },
+        "25": {
+          "http": 202,
+          "results": [
+            {
+              "request_id": "r-b3-1",
+              "status": "queued"
+            }
+          ]
+        },
+        "27": {
+          "request_id": "r-b3-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "educational_now": "2015-01-12",
+          "http": 200
+        }
+      }
+    },
+    "rollback": {
+      "file": "scenarios/rollback.json",
+      "class": "серия отказов, автоматический и ручной откат (B1–B3, rollback_failures = 2)",
+      "steps": 54,
+      "expectations": {
+        "1": {
+          "policy": {
+            "rollback_failures": 2
+          }
+        },
+        "3": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "4": {
+          "status": 200,
+          "code": null
+        },
+        "5": {
+          "status": 409,
+          "code": "no_previous_version"
+        },
+        "6": {
+          "status": 200,
+          "evaluation_id": "ev-rb",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "7": {
+          "status": 200,
+          "code": null
+        },
+        "8": {
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "previous_model_name": "course-fixture",
+          "previous_version": "1",
+          "failure_streak": 0
+        },
+        "9": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "12": {
+          "handler_outcome": "accepted"
+        },
+        "14": {
+          "failure_streak": 1,
+          "model_version": "2",
+          "last_rollback": null
+        },
+        "15": {
+          "status": "pending",
+          "http": 200
+        },
+        "16": {
+          "handler_outcome": "replay"
+        },
+        "18": {
+          "failure_streak": 1,
+          "note": "повтор отказавшего задания — не единица серии"
+        },
+        "19": {
+          "handler_outcome": "accepted"
+        },
+        "21": {
+          "failure_streak": 2,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "previous_model_name": "course-candidate",
+          "previous_version": "2",
+          "last_rollback_kind": "automatic",
+          "last_rollback_from": [
+            "course-candidate",
+            "2"
+          ],
+          "last_rollback_to": [
+            "course-fixture",
+            "1"
+          ]
+        },
+        "22": {
+          "status": "pending",
+          "http": 200
+        },
+        "23": {
+          "status": "pending",
+          "http": 200
+        },
+        "24": {
+          "requests_pending": 2,
+          "note": "фиктивного прогноза нет"
+        },
+        "27": {
+          "request_id": "r-rb-1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "28": {
+          "request_id": "r-rb-2",
+          "slice": "Zone 161: Midtown Center",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "29": {
+          "handler_outcome": "accepted"
+        },
+        "31": {
+          "request_id": "r-rb-3",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "34": {
+          "handler_outcome": "accepted"
+        },
+        "36": {
+          "failure_streak": 1
+        },
+        "39": {
+          "failure_streak": 0,
+          "note": "успешный вызов после восстановления сбросил серию"
+        },
+        "41": {
+          "handler_outcome": "accepted"
+        },
+        "42": {
+          "handler_outcome": "accepted"
+        },
+        "44": {
+          "failure_streak": 2,
+          "model_version": "1",
+          "last_rollback_kind": "automatic",
+          "note": "два отказа подряд — откат не сработал: не вооружён после предыдущего отката"
+        },
+        "47": {
+          "failure_streak": 0
+        },
+        "49": {
+          "http": 200,
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "previous_model_name": "course-fixture",
+          "previous_version": "1",
+          "last_rollback_kind": "manual"
+        },
+        "50": {
+          "http": 200,
+          "same_state_id": true,
+          "note": "тот же rollback_id и payload — сохранённый результат, без переключения"
+        },
+        "51": {
+          "http": 409,
+          "code": "conflict"
+        },
+        "52": {
+          "http": 200,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "previous_model_name": "course-candidate",
+          "previous_version": "2",
+          "note": "новый rollback_id — новое переключение на текущую previous_version (SUITABLE)"
+        }
+      }
+    },
+    "pause": {
+      "file": "scenarios/pause.json",
+      "class": "четыре точки остановки, SIGKILL и перезапуск (§16)",
+      "steps": 54,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "5": {
+          "armed": true
+        },
+        "7": {
+          "armed": false,
+          "paused_at": "UTC ISO",
+          "before": "запись в XPENDING (events_pending = 1), состояние не изменено: received_total = 0, attributed_new = 0",
+          "detail": {
+            "id": "ID записи",
+            "event_id": "e-rec1",
+            "request_id": null
+          }
+        },
+        "10": {
+          "received_total": 1,
+          "attributed_new": 1,
+          "duplicates": 0,
+          "forecasts_written": 0
+        },
+        "11": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-05",
+          "demand": 20,
+          "matured": false,
+          "label": null
+        },
+        "12": {
+          "armed": false,
+          "note": "вооружение паузы в памяти: после перезапуска не переживает"
+        },
+        "15": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "16": {
+          "status": 200,
+          "code": null
+        },
+        "17": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "18": {
+          "armed": true
+        },
+        "20": {
+          "armed": false,
+          "paused_at": "UTC ISO",
+          "before": "запись в XPENDING (events_pending = 1), счётчики уже обновлены: received_total = 1, attributed_new = 1",
+          "detail": {
+            "id": "ID записи",
+            "event_id": "e-rec2",
+            "request_id": null
+          }
+        },
+        "23": {
+          "received_total": 1,
+          "attributed_new": 1,
+          "duplicates": 0,
+          "forecasts_written": 0
+        },
+        "24": {
+          "slice": "Zone 237: Upper East Side South",
+          "week": "2015-01-05",
+          "demand": 20,
+          "matured": false,
+          "label": null
+        },
+        "25": {
+          "armed": false,
+          "note": "вооружение паузы в памяти: после перезапуска не переживает"
+        },
+        "28": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "29": {
+          "status": 200,
+          "code": null
+        },
+        "30": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "31": {
+          "armed": true
+        },
+        "32": {
+          "handler_outcome": "accepted"
+        },
+        "33": {
+          "armed": false,
+          "paused_at": "UTC ISO",
+          "before": "выбор сохранён: GET /forecasts/r-rec3 → pending, requests_pending = 1, forecasts_written = 0",
+          "detail": {
+            "id": "ID записи",
+            "event_id": null,
+            "request_id": "r-rec3",
+            "model_name": "course-fixture",
+            "model_version": "1",
+            "slice": "Zone 237: Upper East Side South"
+          }
+        },
+        "34": {
+          "status": "pending",
+          "http": 200
+        },
+        "37": {
+          "request_id": "r-rec3",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "38": {
+          "forecasts_written": 1,
+          "received_total": 0
+        },
+        "39": {
+          "armed": false,
+          "note": "вооружение паузы в памяти: после перезапуска не переживает"
+        },
+        "42": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "43": {
+          "status": 200,
+          "code": null
+        },
+        "44": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "45": {
+          "armed": true
+        },
+        "46": {
+          "handler_outcome": "accepted"
+        },
+        "47": {
+          "armed": false,
+          "paused_at": "UTC ISO",
+          "before": "прогноз уже сохранён (полный JSON 200), requests_pending = 1",
+          "detail": {
+            "id": "ID записи",
+            "event_id": null,
+            "request_id": "r-rec4"
+          }
+        },
+        "48": {
+          "request_id": "r-rec4",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "51": {
+          "request_id": "r-rec4",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "52": {
+          "forecasts_written": 1,
+          "received_total": 0
+        },
+        "53": {
+          "armed": false,
+          "note": "вооружение паузы в памяти: после перезапуска не переживает"
+        }
+      }
+    },
+    "model_unavailable": {
+      "file": "scenarios/model_unavailable.json",
+      "class": "недоступность модели: 503 разведены (§14, §15)",
+      "steps": 32,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "status": 200,
+          "evaluation_id": "ev-u",
+          "model_name": "course-candidate",
+          "candidate_version": "2",
+          "active_model_name": "course-fixture",
+          "active_version": "1",
+          "decision": "admit",
+          "mae_candidate": 2102.6718262198115,
+          "mae_active": 2631.4057844035365,
+          "delta": 300.0,
+          "reason": null
+        },
+        "5": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "7": {
+          "handler_outcome": "accepted"
+        },
+        "9": {
+          "status": "pending",
+          "http": 200
+        },
+        "10": {
+          "requests_pending": 1,
+          "forecasts_written": 0
+        },
+        "11": {
+          "outcome": "accepted"
+        },
+        "13": {
+          "attributed_new": 1,
+          "events_pending": 0
+        },
+        "14": {
+          "status": 202,
+          "code": null
+        },
+        "15": {
+          "http": 202,
+          "results": [
+            {
+              "request_id": "r-u3",
+              "status": "queued"
+            }
+          ]
+        },
+        "16": {
+          "status": 200,
+          "code": null
+        },
+        "17": {
+          "status": 200,
+          "code": null
+        },
+        "18": {
+          "status": 200,
+          "code": null
+        },
+        "19": {
+          "status": 200,
+          "code": null
+        },
+        "20": {
+          "status": 503,
+          "code": "model_unavailable"
+        },
+        "21": {
+          "status": 200,
+          "code": null
+        },
+        "22": {
+          "handler_outcome": "accepted"
+        },
+        "24": {
+          "request_id": "r-u4",
+          "slice": "Zone 161: Midtown Center",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 2.4015341468921196,
+          "model_name": "course-candidate",
+          "model_version": "2",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "25": {
+          "status": "pending",
+          "http": 200
+        },
+        "26": {
+          "requests_pending": 2,
+          "note": "r-u1 и r-u3 ждут заблокированную фикстуру; r-u4 обслужен кандидатом"
+        },
+        "29": {
+          "request_id": "r-u1",
+          "slice": "Zone 237: Upper East Side South",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 0.0,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "30": {
+          "request_id": "r-u3",
+          "slice": "Zone 161: Midtown Center",
+          "target_week_start": "2015-01-12",
+          "target_week_end": "2015-01-19",
+          "status": "ok",
+          "value": 1.0395611625193875,
+          "model_name": "course-fixture",
+          "model_version": "1",
+          "educational_now": "2015-01-12",
+          "http": 200
+        },
+        "31": {
+          "requests_pending": 0,
+          "forecasts_written": 3
+        }
+      }
+    },
+    "observability": {
+      "file": "scenarios/observability.json",
+      "class": "метрики, Prometheus и Grafana (G1)",
+      "steps": 25,
+      "expectations": {
+        "2": {
+          "components": {
+            "course-fixture": [
+              "1"
+            ],
+            "course-candidate": [
+              "2",
+              "3"
+            ]
+          }
+        },
+        "3": {
+          "status": 200,
+          "code": null
+        },
+        "4": {
+          "status": 200,
+          "changed": true,
+          "retrain": null
+        },
+        "5": {
+          "outcome": "accepted"
+        },
+        "6": {
+          "outcome": "duplicate"
+        },
+        "7": {
+          "outcome": "invalid_event"
+        },
+        "8": {
+          "handler_outcome": "accepted"
+        },
+        "10": {
+          "hw6_events_total": {
+            "accepted": 1,
+            "duplicate": 1,
+            "invalid_event": 1,
+            "conflict": 0,
+            "closed_past": 0
+          },
+          "hw6_forecasts_total": {
+            "student? нет: model_name=course-fixture, version=1": 1
+          },
+          "hw6_forecast_value": {
+            "count": 1,
+            "sum": 20.79122325038775,
+            "buckets_le": [
+              "0",
+              "1000",
+              "10000",
+              "50000",
+              "+Inf"
+            ]
+          },
+          "hw6_quality_mae": "нет series: n = 0 (not_assessed)",
+          "hw6_drift_statistic": "нет series: n = 0 → statistic = null",
+          "hw6_pending": {
+            "events": 0,
+            "requests": 0
+          },
+          "hw6_alerts_open": {
+            "drift": 0,
+            "input_quality": 0,
+            "event_conflict": 0,
+            "stream_lag": 0,
+            "quality": 0
+          },
+          "agrees_with_report": true
+        },
+        "12": {
+          "handler_outcome": "accepted"
+        },
+        "13": {
+          "value": 1.0,
+          "note": "после scrape; до него ряд может ещё показывать 0"
+        },
+        "16": {
+          "value": 0.0
+        },
+        "17": {
+          "value": 2.0
+        },
+        "18": {
+          "value": 3.0
+        },
+        "19": {
+          "value": 1.0
+        },
+        "20": {
+          "value": 1.0
+        },
+        "21": {
+          "value": 1.0
+        },
+        "22": {
+          "value": 2.0
+        },
+        "23": {
+          "value": 0.0
+        },
+        "24": {
+          "datasource": "provisioned Prometheus",
+          "panels_answer_through_datasource": true,
+          "static_panels": 0
+        }
+      }
+    },
+    "proxy": {
+      "file": "scenarios/proxy.json",
+      "class": "открытый прокси: 52 недели 2017 = недели 2015 × 0.79 (§13)",
+      "steps": 268,
+      "expectations": {
+        "4": {
+          "received_total": 192655,
+          "attributed_new": 192655
+        },
+        "5": {
+          "status": 200,
+          "changed": true,
+          "retrain": "см. expect_retrain"
+        },
+        "6": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "11": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "16": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "21": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "26": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "31": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "36": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "41": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "46": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "51": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "56": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "61": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "66": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "71": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "76": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "81": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "86": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "91": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "96": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "101": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "106": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "111": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "116": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "121": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "126": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "131": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "136": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "141": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "146": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "151": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "156": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "161": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "166": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "171": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "176": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "181": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "186": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "191": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "196": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "201": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "206": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "211": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "216": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "221": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "226": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "231": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "236": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "241": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "246": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "251": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "256": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "261": {
+          "http": 202,
+          "results": "43 × queued, в порядке запроса"
+        },
+        "264": {
+          "status": 200,
+          "changed": true,
+          "retrain": "см. expect_retrain"
+        },
+        "265": {
+          "pairs": 2236,
+          "note": "n = 2236: 43 среза × 52 недели, все зрелые"
+        },
+        "266": {
+          "rule": "место в полосе, не порог: MAE на прокси с порогом скора не сравнивается",
+          "band_proxy": {
+            "naive_last": 3284.1229874776386,
+            "naive_ma4": 3046.348166368515,
+            "seasonal_naive": 7279.017889087657,
+            "seasonal_prior": 5302.239310971461,
+            "ridge": 2454.792486612947,
+            "ridge_lag52_zero": 5159.085855528106,
+            "ens_ridge_seasonal": 4139.993064771124,
+            "ens_ridge_lag52_zero_seasonal": 2913.9584822008483,
+            "const_slice_median": 10696.422182468694,
+            "const_global_median": 21764.47763864043,
+            "hgb": 3972.533309011131,
+            "hgb_lag52_zero": 6047.421931644945
+          }
+        }
+      }
+    }
+  }
+}

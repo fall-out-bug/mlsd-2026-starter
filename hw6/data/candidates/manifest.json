@@ -1,0 +1,68 @@
+{
+  "schema": "hw6-course-candidates-v1",
+  "model": {
+    "type": "linear",
+    "artifact": "weights.json",
+    "output_min": 0.0
+  },
+  "feature_order": [
+    "lag_1",
+    "lag_2",
+    "lag_4",
+    "lag_8",
+    "lag_52",
+    "ma_4",
+    "ma_8",
+    "ma_52",
+    "week_sin",
+    "week_cos",
+    "trend"
+  ],
+  "candidates": [
+    {
+      "role": "fixture",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "files": {
+        "weights.json": {
+          "sha256": "78e94fe31ab99b9166185a3c34551e0027a7b4aa175cca702c5241c8f358f574",
+          "bytes": 268
+        },
+        "schema.json": {
+          "sha256": "c9012dc58c40223f5ac9796725ec78a92ac6bdb3aa7eac9a3c9867d822b91f95",
+          "bytes": 176
+        }
+      }
+    },
+    {
+      "role": "suitable",
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "files": {
+        "weights.json": {
+          "sha256": "397fe711876c6d90494adf06a8a97797348c935b39cb1ad23f5c58baeadb1bc7",
+          "bytes": 171
+        },
+        "schema.json": {
+          "sha256": "c9012dc58c40223f5ac9796725ec78a92ac6bdb3aa7eac9a3c9867d822b91f95",
+          "bytes": 176
+        }
+      }
+    },
+    {
+      "role": "unsuitable",
+      "model_name": "course-candidate",
+      "model_version": "3",
+      "files": {
+        "weights.json": {
+          "sha256": "2a9fb4ee4f6eedf816c1a6ae587e1aae635368606e5b89d266d0a743c7eb8872",
+          "bytes": 253
+        },
+        "schema.json": {
+          "sha256": "c9012dc58c40223f5ac9796725ec78a92ac6bdb3aa7eac9a3c9867d822b91f95",
+          "bytes": 176
+        }
+      }
+    }
+  ]
+}

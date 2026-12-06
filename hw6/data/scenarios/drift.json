@@ -1,0 +1,168 @@
+{
+  "name": "drift",
+  "class": "сигнал сдвига и заморозка эталона (S1)",
+  "description": "Эталон — 43 среза × полные недели [2016-06-03, 2016-09-01), текущее окно — 90 дней до now. До заморозки (closed_until < 2016-09-01) статус ok и алерта нет. Затем известное изменение: восемь недель после начала заморозки (2016-09-05 … 2016-10-24) подаются с учетверённым trip_count (feed_corpus.sh --scale 4) — доли расходятся, statistic ≥ 0.20. Алерт появляется только когда все недели текущего окна закрыты.",
+  "question": "Statistic уже больше порога, а алерта drift всё ещё нет. Какое условие не выполнено и что покажет статус?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01",
+    "reference_until": "2016-09-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "feed",
+      "source": "data/history/events.jsonl.gz",
+      "from": "2015-01-05",
+      "to": "2016-09-05",
+      "scale": 1
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2016-09-05",
+      "closed_until": "2016-08-29"
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status, drift.statistic, drift.reference.n, drift.current.n, drift.reference.frozen, drift.reference.bins, drift.current.bins",
+      "fields": [
+        "drift.status",
+        "drift.statistic",
+        "drift.reference.n",
+        "drift.current.n",
+        "drift.reference.frozen",
+        "drift.reference.bins",
+        "drift.current.bins"
+      ],
+      "values": {
+        "drift.status": "ok",
+        "drift.statistic": 0.013565891472868241,
+        "drift.reference.n": 516,
+        "drift.current.n": 516,
+        "drift.reference.frozen": false,
+        "drift.reference.bins": [
+          0.0,
+          0.046511627906976744,
+          0.046511627906976744,
+          0.375968992248062,
+          0.5310077519379846
+        ],
+        "drift.current.bins": [
+          0.0,
+          0.046511627906976744,
+          0.046511627906976744,
+          0.38953488372093026,
+          0.5174418604651163
+        ]
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "note",
+      "text": "Известное изменение: восемь недель после начала заморозки (2016-09-05 … 2016-10-24) подаются с учетверённым trip_count: feed_corpus.sh --from 2016-09-05 --to 2016-10-31 --scale 4."
+    },
+    {
+      "op": "feed",
+      "source": "data/history/events.jsonl.gz",
+      "from": "2016-09-05",
+      "to": "2016-10-31",
+      "scale": 4
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2016-10-31",
+      "closed_until": "2016-10-27"
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status, drift.statistic, drift.reference.frozen, drift.current.n, drift.current.bins",
+      "fields": [
+        "drift.status",
+        "drift.statistic",
+        "drift.reference.frozen",
+        "drift.current.n",
+        "drift.current.bins"
+      ],
+      "values": {
+        "drift.status": "ok",
+        "drift.statistic": 0.23449612403100772,
+        "drift.reference.frozen": true,
+        "drift.current.n": 516,
+        "drift.current.bins": [
+          0.0,
+          0.031007751937984496,
+          0.046511627906976744,
+          0.1569767441860465,
+          0.7655038759689923
+        ]
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "time",
+      "now": "2016-10-31",
+      "closed_until": "2016-10-31"
+    },
+    {
+      "op": "expect_report",
+      "label": "drift.status, drift.statistic, drift.reference.frozen",
+      "fields": [
+        "drift.status",
+        "drift.statistic",
+        "drift.reference.frozen"
+      ],
+      "values": {
+        "drift.status": "drift",
+        "drift.statistic": 0.23449612403100772,
+        "drift.reference.frozen": true
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "drift"
+      ]
+    },
+    {
+      "op": "note",
+      "text": "Контрпример «сдвиг ≠ потеря качества»: алерт drift critical открыт, но зрелых меток нет (quality — not_assessed): сдвиг долей фактического спроса не доказывает падение качества модели."
+    },
+    {
+      "op": "expect_report",
+      "label": "quality.by_version, labels",
+      "fields": [
+        "quality.by_version",
+        "labels"
+      ],
+      "values": {
+        "quality.by_version": {},
+        "labels": {
+          "matured": 0,
+          "immature": 0
+        }
+      }
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/monitor/alerts",
+      "body": null,
+      "status": 200,
+      "code": null
+    }
+  ]
+}

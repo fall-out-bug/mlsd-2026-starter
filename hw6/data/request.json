@@ -1,0 +1,20 @@
+{
+  "contract_version": "hw6-forecast-v1",
+  "observed_from": "2015-01-05",
+  "observed_until": "2018-01-01",
+  "train_from": "2015-01-05",
+  "eval_from": "2015-01-05",
+  "reference_until": "2016-09-01",
+  "corpora_sha256": {
+    "train": "83cf858e918999e92b7322babf09f3859f4f339a9bec9b4b310c8035c7b84939",
+    "test_recommended": "ce1695f39505115e14ececbc2787c96d9dea29c13cbad91a5b797e6dd6da90b9",
+    "check": null
+  },
+  "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 300,
+    "rollback_failures": 3,
+    "retrain_enabled": true
+  }
+}

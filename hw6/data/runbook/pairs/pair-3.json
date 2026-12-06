@@ -1,0 +1,268 @@
+{
+ "schema_version": "hw6-runbook-pair@1",
+ "pair_id": "pair-3",
+ "title": "stream_lag: кто застрял",
+ "purpose": "Один и тот же сигнал stream_lag: в A ждут задания — застыл компонент модели; в B копятся события — застыл обработчик. Действия разные, оба операционные.",
+ "must_differ": true,
+ "A": {
+  "snapshot": {
+   "snapshot_id": "pair-3-A",
+   "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 200,
+    "rollback_failures": 3
+   },
+   "monitor_report": {
+    "now": "2017-02-20",
+    "closed_until": "2017-02-20",
+    "input_quality": {
+     "received_total": 12930,
+     "invalid_events": 15,
+     "conflicts": 1,
+     "closed_past_rejected": 0,
+     "duplicates": 64,
+     "attributed_new": 12850,
+     "since_last_advance": {
+      "received": 410,
+      "invalid_events": 0
+     }
+    },
+    "drift": {
+     "status": "ok",
+     "statistic": 0.07945736434108525,
+     "threshold": 0.2,
+     "min_observations": 200,
+     "reference": {
+      "from": "2016-06-03",
+      "until": "2016-09-01",
+      "n": 516,
+      "bins": [
+       0.10077519379844961,
+       0.1996124031007752,
+       0.3003875968992248,
+       0.25,
+       0.14922480620155038
+      ],
+      "frozen": true
+     },
+     "current": {
+      "n": 516,
+      "bins": [
+       0.14534883720930233,
+       0.23449612403100775,
+       0.28488372093023256,
+       0.20930232558139536,
+       0.12596899224806202
+      ]
+     }
+    },
+    "forecasts": {
+     "total": 301,
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "count": 301,
+        "mean_value": 40900.0,
+        "histogram": [
+         2,
+         14,
+         54,
+         126,
+         105
+        ]
+       }
+      }
+     }
+    },
+    "stream_health": {
+     "events_pending": 0,
+     "requests_pending": 37,
+     "oldest_pending_idle_seconds": 480.0
+    },
+    "labels": {
+     "matured": 258,
+     "immature": 43
+    },
+    "quality": {
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "n": 258,
+        "mae": 3210.0,
+        "rmse": 4108.8,
+        "status": "ok"
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "model_name": "demand-ridge",
+    "model_version": "1",
+    "activation_id": "a-1",
+    "state_id": "s-1",
+    "last_evaluation": null,
+    "last_rollback": null,
+    "failure_streak": 0,
+    "previous_version": null,
+    "previous_model_name": null
+   },
+   "monitor_alerts": [
+    {
+     "id": "al-1120",
+     "kind": "stream_lag",
+     "severity": "warning",
+     "reason": "oldest_pending_idle_seconds=480>=120",
+     "opened_at": "2026-12-07T18:52:00Z",
+     "status": "open",
+     "acked_at": null
+    }
+   ]
+  },
+  "reference": {
+   "diagnosis": "события применяются (events_pending = 0), задания ждут (requests_pending = 37): недоступен или заблокирован компонент модели",
+   "expected_action": "restore_model_component",
+   "action_label": "операционное восстановление компонента модели (адрес — GET /model/components), вне API",
+   "decision_fields": [
+    "monitor_report.stream_health.events_pending",
+    "monitor_report.stream_health.requests_pending",
+    "monitor_report.stream_health.oldest_pending_idle_seconds",
+    "model.failure_streak"
+   ],
+   "confirmation": "GET /monitor/report: requests_pending → 0, oldest_pending_idle_seconds < 120; задания завершаются с сохранённым выбором (GET /forecasts/{request_id}); после этого — ack stream_lag",
+   "reasoning": "stream_lag открыт: самая старая запись ждёт 480 с ≥ 120. Это доказывает только то, что кто-то не двигается; плохую модель не доказывает. Первая проверка — кто застрял: stream_health показывает events_pending = 0 и requests_pending = 37 — события применяются, очередь копят задания. Значит, недоступен или заблокирован компонент модели (адрес действующей версии — GET /model/components); при этом failure_streak = 0 — это ожидание, а не отказы вызова, серия не растёт и автоматического отката нет. Действие — операционное восстановление компонента модели (вне API: статус, перезапуск на тех же томах); не retrain и не rollback. Подтверждение: requests_pending → 0, ожидание < 120 с в GET /monitor/report, задания завершаются с сохранённым выбором; только после этого ack stream_lag."
+  }
+ },
+ "B": {
+  "snapshot": {
+   "snapshot_id": "pair-3-B",
+   "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 200,
+    "rollback_failures": 3
+   },
+   "monitor_report": {
+    "now": "2017-02-20",
+    "closed_until": "2017-02-13",
+    "input_quality": {
+     "received_total": 12930,
+     "invalid_events": 15,
+     "conflicts": 1,
+     "closed_past_rejected": 0,
+     "duplicates": 64,
+     "attributed_new": 12850,
+     "since_last_advance": {
+      "received": 410,
+      "invalid_events": 0
+     }
+    },
+    "drift": {
+     "status": "ok",
+     "statistic": 0.07945736434108525,
+     "threshold": 0.2,
+     "min_observations": 200,
+     "reference": {
+      "from": "2016-06-03",
+      "until": "2016-09-01",
+      "n": 516,
+      "bins": [
+       0.10077519379844961,
+       0.1996124031007752,
+       0.3003875968992248,
+       0.25,
+       0.14922480620155038
+      ],
+      "frozen": true
+     },
+     "current": {
+      "n": 516,
+      "bins": [
+       0.14534883720930233,
+       0.23449612403100775,
+       0.28488372093023256,
+       0.20930232558139536,
+       0.12596899224806202
+      ]
+     }
+    },
+    "forecasts": {
+     "total": 258,
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "count": 258,
+        "mean_value": 40900.0,
+        "histogram": [
+         1,
+         12,
+         46,
+         108,
+         91
+        ]
+       }
+      }
+     }
+    },
+    "stream_health": {
+     "events_pending": 1204,
+     "requests_pending": 0,
+     "oldest_pending_idle_seconds": 310.0
+    },
+    "labels": {
+     "matured": 215,
+     "immature": 43
+    },
+    "quality": {
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "n": 215,
+        "mae": 3210.0,
+        "rmse": 4108.8,
+        "status": "ok"
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "model_name": "demand-ridge",
+    "model_version": "1",
+    "activation_id": "a-1",
+    "state_id": "s-1",
+    "last_evaluation": null,
+    "last_rollback": null,
+    "failure_streak": 0,
+    "previous_version": null,
+    "previous_model_name": null
+   },
+   "monitor_alerts": [
+    {
+     "id": "al-1121",
+     "kind": "stream_lag",
+     "severity": "warning",
+     "reason": "oldest_pending_idle_seconds=310>=120",
+     "opened_at": "2026-12-07T19:14:00Z",
+     "status": "open",
+     "acked_at": null
+    }
+   ]
+  },
+  "reference": {
+   "diagnosis": "обработчик событий не читает поток: events_pending = 1204 при requests_pending = 0; закрытие истории не движется (closed_until отстаёт от now на неделю)",
+   "expected_action": "restore_events_handler",
+   "action_label": "операционное восстановление обработчика событий (сервис из manifest.handler_services), вне API",
+   "decision_fields": [
+    "monitor_report.stream_health.events_pending",
+    "monitor_report.stream_health.requests_pending",
+    "monitor_report.stream_health.oldest_pending_idle_seconds",
+    "monitor_report.closed_until",
+    "monitor_report.now"
+   ],
+   "confirmation": "GET /stream/status: events_pending → 0, last_event_id растёт; GET /monitor/report: oldest_pending_idle_seconds < 120, closed_until догоняет now после продвижения; затем ack stream_lag",
+   "reasoning": "stream_lag открыт: запись ждёт 310 с ≥ 120. Кто застрял: events_pending = 1204 при requests_pending = 0 — очередь копят события, то есть обработчик событий не читает поток. Это сервисная проблема: данные не применяются, время и закрытие не движутся (closed_until 2017-02-13 при now 2017-02-20 — события перед закрытием не обработаны), прогнозы по неприменённым признакам не фиксируются; модель ни при чём, retrain и rollback не помогают. Действие — операционное восстановление обработчика (какой сервис — manifest.handler_services; статус, перезапуск на тех же томах; записи вернутся из pending). Подтверждение: GET /stream/status — events_pending → 0, last_event_id растёт; затем GET /monitor/report — ожидание < 120 с, закрытие догоняет после продвижения времени; после этого ack stream_lag."
+  }
+ }
+}

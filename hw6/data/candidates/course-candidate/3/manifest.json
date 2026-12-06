@@ -1,0 +1,35 @@
+{
+  "model_name": "course-candidate",
+  "model_version": "3",
+  "fit": {
+    "method": "ridge-without-intercept",
+    "rule": "все восемь признаков истории, но строки — только 43 среза × 45 недель 2015-02-23 … 2015-12-28: прошлогодний режим, лаг 52 везде 0, тренд не экстраполируется",
+    "lambda": 25.0,
+    "active_features": [
+      "lag_1",
+      "lag_2",
+      "lag_4",
+      "lag_8",
+      "lag_52",
+      "ma_4",
+      "ma_8",
+      "ma_52"
+    ],
+    "target_weeks": {
+      "from": "2015-02-23",
+      "until": "2015-12-28",
+      "count": 45
+    },
+    "rows": 1935
+  },
+  "files": {
+    "weights.json": {
+      "sha256": "2a9fb4ee4f6eedf816c1a6ae587e1aae635368606e5b89d266d0a743c7eb8872",
+      "bytes": 253
+    },
+    "schema.json": {
+      "sha256": "c9012dc58c40223f5ac9796725ec78a92ac6bdb3aa7eac9a3c9867d822b91f95",
+      "bytes": 176
+    }
+  }
+}

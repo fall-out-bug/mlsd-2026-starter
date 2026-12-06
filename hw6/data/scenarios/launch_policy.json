@@ -1,0 +1,258 @@
+{
+  "name": "launch_policy",
+  "class": "политика запуска переобучения A–E и расхождение счётчиков n (R1–R6)",
+  "description": "Пять «плохих» недель: факты собираются из сохранённых прогнозов (demand = round(value) + 5000), поэтому MAE действующей версии ≈ 5000 независимо от модели. A: зрелых ≥ min_matured и MAE > quality_threshold → авто-запуск (run с trigger=auto). C: зрелых < min_matured → запуска нет. E: повтор /admin/time без изменения → второго запуска нет. R6: окно [now − 90, now) опустело ниже min, накопительный n ≥ min и алерт quality открыт → запуска нет. B и D — в копиях состояния с другими порогами.",
+  "question": "Накопительно зрелых 215 и алерт quality открыт, а авто-запуска нет. Какой счётчик считает триггер и почему он разошёлся с алертом?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01",
+    "policy": "min_matured 200, quality_threshold 4000 (из request.json)"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "train_initial",
+      "activation_id": "a-init-1"
+    },
+    {
+      "op": "note",
+      "text": "Недели W0 = 2015-01-05 … W4 = 2015-02-02: пакет 43 заданий на as_of = W_k, затем факты недели из сохранённых значений с ошибкой 5000, затем продвижение now = closed_until = W_{k+1}."
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-pol-0",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-pol-0-<i>, i = 0…42",
+        "as_of": "2015-01-05",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-pol-0",
+      "week": "2015-01-05",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-12"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-pol-1",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-pol-1-<i>, i = 0…42",
+        "as_of": "2015-01-12",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-pol-1",
+      "week": "2015-01-12",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-19"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-pol-2",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-pol-2-<i>, i = 0…42",
+        "as_of": "2015-01-19",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-pol-2",
+      "week": "2015-01-19",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-26",
+      "closed_until": "2015-01-26"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-pol-3",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-pol-3-<i>, i = 0…42",
+        "as_of": "2015-01-26",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-pol-3",
+      "week": "2015-01-26",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-02-02",
+      "closed_until": "2015-02-02"
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-pol-4",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-pol-4-<i>, i = 0…42",
+        "as_of": "2015-02-02",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-pol-4",
+      "week": "2015-02-02",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-02-09",
+      "closed_until": "2015-02-09"
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "quality"
+      ]
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "quality"
+      ]
+    },
+    {
+      "op": "expect_report",
+      "label": "labels, quality.by_version",
+      "fields": [
+        "labels",
+        "quality.by_version"
+      ],
+      "values": {
+        "labels": {
+          "matured": 215,
+          "immature": 0
+        },
+        "quality.by_version": {
+          "student-model": {
+            "1": {
+              "n": 215,
+              "mae": null,
+              "rmse": null,
+              "status": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "time",
+      "now": "2015-02-09",
+      "closed_until": "2015-02-09"
+    },
+    {
+      "op": "time",
+      "now": "2015-04-20",
+      "closed_until": "2015-02-09"
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "quality"
+      ]
+    },
+    {
+      "op": "expect_alerts",
+      "open": [
+        "quality"
+      ]
+    },
+    {
+      "op": "note",
+      "text": "B (порог завышен): в копии stage-каталога поставьте policy.quality_threshold = 6000 и повторите шаги с чистой среды: на пятом продвижении retrain = null, алерта quality нет. D (drift открыт, качество в норме): после drift.json (алерт drift открыт) подайте пять «хороших» недель (craft_week с error 0, MAE ≈ 0.2 < 4000): каждое продвижение даёт retrain = null при открытом drift. Триггер «ИЛИ» и «retrain по drift» падают на B и D соответственно."
+    }
+  ]
+}

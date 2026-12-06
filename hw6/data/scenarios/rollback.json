@@ -1,0 +1,369 @@
+{
+  "name": "rollback",
+  "class": "серия отказов, автоматический и ручной откат (B1–B3, rollback_failures = 2)",
+  "description": "В копии stage-каталога rollback_failures = 2 (≠ 3). Единица отказа — задание с ошибкой вызова модели: повтор отказавшего задания не считается, успех между отказами сбрасывает серию, откат ровно на N-м отказе разных заданий. Зафиксированные задания ждут и завершаются с сохранённым выбором после восстановления. После отката автоматический откат не вооружён; ручной rollback идемпотентен по rollback_id.",
+  "question": "rollback_failures = 2, но после первого отказа серия не привела к откату даже после третьего. Что сбросило серию и что означает «вооружён»?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01",
+    "policy": "копия stage-каталога с rollback_failures: 2"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "stage_copy",
+      "policy": {
+        "rollback_failures": 2
+      }
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_http",
+      "method": "POST",
+      "path": "/admin/rollback",
+      "body": {
+        "reason": "нет прежней",
+        "rollback_id": "rb-0"
+      },
+      "status": 409,
+      "code": "no_previous_version"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-rb"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-rb-2",
+        "evaluation_id": "ev-rb"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "previous_model_name": "course-fixture",
+      "previous_version": "1",
+      "failure_streak": 0
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "note",
+      "text": "Блокировка адреса активной версии (course-candidate/2 из GET /model/components): режим reject — соединение сбрасывается; остальные версии продолжают отвечать."
+    },
+    {
+      "op": "block",
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "mode": "reject"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_failure",
+      "request_id": "r-rb-1"
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 1,
+      "model_version": "2",
+      "last_rollback": null
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rb-1",
+      "status": "pending"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_seconds",
+      "seconds": 5
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 1,
+      "note": "повтор отказавшего задания — не единица серии"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-2",
+        "slice": "Zone 161: Midtown Center",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_rollback"
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 2,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "previous_model_name": "course-candidate",
+      "previous_version": "2",
+      "last_rollback_kind": "automatic",
+      "last_rollback_from": [
+        "course-candidate",
+        "2"
+      ],
+      "last_rollback_to": [
+        "course-fixture",
+        "1"
+      ]
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rb-1",
+      "status": "pending"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rb-2",
+      "status": "pending"
+    },
+    {
+      "op": "expect_status",
+      "requests_pending": 2
+    },
+    {
+      "op": "unblock",
+      "model_name": "course-candidate",
+      "model_version": "2"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rb-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rb-2",
+      "slice": "Zone 161: Midtown Center",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-3",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rb-3",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "note",
+      "text": "После отката автоматический откат не вооружён: серия отказов версии, на которую вернулись, не ведёт к повторному откату; успех сбрасывает серию."
+    },
+    {
+      "op": "block",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "mode": "reject"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-4",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_failure",
+      "request_id": "r-rb-4"
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 1
+    },
+    {
+      "op": "unblock",
+      "model_name": "course-fixture",
+      "model_version": "1"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 0,
+      "note": "успешный вызов после восстановления сбросил серию"
+    },
+    {
+      "op": "block",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "mode": "reject"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-5",
+        "slice": "Zone 161: Midtown Center",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rb-6",
+        "slice": "Zone 161: Midtown Center",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_streak",
+      "value": 2
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 2,
+      "model_version": "1",
+      "last_rollback_kind": "automatic",
+      "note": "два отказа подряд — откат не сработал: не вооружён после предыдущего отката"
+    },
+    {
+      "op": "unblock",
+      "model_name": "course-fixture",
+      "model_version": "1"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_model",
+      "failure_streak": 0
+    },
+    {
+      "op": "note",
+      "text": "Ручной откат: rollback_id — ключ идемпотентности; новый rollback_id — переключение на текущую previous_version."
+    },
+    {
+      "op": "rollback",
+      "body": {
+        "reason": "manual check",
+        "rollback_id": "rb-1"
+      }
+    },
+    {
+      "op": "rollback",
+      "body": {
+        "reason": "manual check",
+        "rollback_id": "rb-1"
+      }
+    },
+    {
+      "op": "rollback",
+      "body": {
+        "reason": "другая причина",
+        "rollback_id": "rb-1"
+      }
+    },
+    {
+      "op": "rollback",
+      "body": {
+        "reason": "back",
+        "rollback_id": "rb-2"
+      }
+    },
+    {
+      "op": "note",
+      "text": "B3: с rollback_failures = 3 (stage-копия без правок) та же серия не откатывает на втором отказе и откатывает ровно на третьем."
+    }
+  ]
+}

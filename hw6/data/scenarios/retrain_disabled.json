@@ -1,0 +1,197 @@
+{
+  "name": "retrain_disabled",
+  "class": "отключённое переобучение (инвариант скора)",
+  "description": "retrain_enabled: false в policy (в скор-прогоне ставит проверка): при накопительной MAE выше порога и зрелых ≥ min поле retrain ответа /admin/time всегда null; ручной POST /admin/retrain возвращает reject/retrain_disabled, не запуская конвейер; активация без действительного допуска → candidate_not_admitted; версия и хеши артефактов неизменны.",
+  "question": "Политика выключила переобучение. Какие три наблюдения показывают, что конвейер действительно не запускался?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01",
+    "policy": "копия stage-каталога с retrain_enabled: false"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "stage_copy",
+      "policy": {
+        "retrain_enabled": false
+      }
+    },
+    {
+      "op": "train_initial",
+      "activation_id": "a-init-1"
+    },
+    {
+      "op": "snapshot",
+      "what": "model_name, model_version, SHA-256 файлов артефакта, число runs в MLflow"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-dis-0",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-dis-0-<i>, i = 0…42",
+        "as_of": "2015-01-05",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-dis-0",
+      "week": "2015-01-05",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-12"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-dis-1",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-dis-1-<i>, i = 0…42",
+        "as_of": "2015-01-12",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-dis-1",
+      "week": "2015-01-12",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-19"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-dis-2",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-dis-2-<i>, i = 0…42",
+        "as_of": "2015-01-19",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-dis-2",
+      "week": "2015-01-19",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-26",
+      "closed_until": "2015-01-26"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-dis-3",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-dis-3-<i>, i = 0…42",
+        "as_of": "2015-01-26",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-dis-3",
+      "week": "2015-01-26",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-02-02",
+      "closed_until": "2015-02-02"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-dis-4",
+      "payload": {
+        "count": 43,
+        "request_ids": "r-dis-4-<i>, i = 0…42",
+        "as_of": "2015-02-02",
+        "slices": "все 43 среза в порядке slices.json"
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "craft_week",
+      "prefix": "r-dis-4",
+      "week": "2015-02-02",
+      "error": 5000,
+      "day_offset": 3
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2015-02-09",
+      "closed_until": "2015-02-09"
+    },
+    {
+      "op": "retrain",
+      "body": {}
+    },
+    {
+      "op": "expect_mlflow",
+      "runs": "число runs с тегом hw6.trigger"
+    },
+    {
+      "op": "expect_files",
+      "path": "models/"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "student-model",
+        "model_version": "2",
+        "activation_id": "a-cheat",
+        "initial": true
+      },
+      "status": 409,
+      "code": "candidate_not_admitted"
+    },
+    {
+      "op": "expect_model",
+      "model_version": "1"
+    }
+  ]
+}

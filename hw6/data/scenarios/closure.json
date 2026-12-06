@@ -1,0 +1,304 @@
+{
+  "name": "closure",
+  "class": "время, закрытие истории и опоздания (H1–H3)",
+  "description": "Опоздавшее событие (date < now, но ≥ closed_until) принимается и меняет только новые прогнозы; сохранённый прогноз неизменен. Закрытие необратимо: событие из закрытого прошлого отклоняется и повтором, и новым event_id. Монотонность времени: четыре нарушения → 400 invalid_request, время не меняется.",
+  "question": "Опоздавшее событие принято после того, как прогноз на эту неделю уже сохранён. Изменится ли сохранённый прогноз и что увидит новый запрос на ту же неделю?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c1",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-c1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-c1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 20.79122325038775,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c2",
+        "zone_id": 237,
+        "date": "2015-01-07",
+        "trip_count": 50
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "attributed_new": 2,
+      "closed_past_rejected": 0
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-c2",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-c2",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 31.186834875581624,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-c1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 20.79122325038775,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12",
+      "unchanged": true
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-12"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c3",
+        "zone_id": 237,
+        "date": "2015-01-08",
+        "trip_count": 7
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c3",
+        "zone_id": 237,
+        "date": "2015-01-08",
+        "trip_count": 7
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c4",
+        "zone_id": 237,
+        "date": "2015-01-08",
+        "trip_count": 7
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c5",
+        "zone_id": 237,
+        "date": "2015-01-08",
+        "trip_count": 8
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "closed_past_rejected": 4,
+      "attributed_new": 2,
+      "conflicts": 0
+    },
+    {
+      "op": "time_reject",
+      "now": "2015-01-05",
+      "closed_until": "2015-01-12",
+      "why": "now назад"
+    },
+    {
+      "op": "time_reject",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-13",
+      "why": "closed_until > now"
+    },
+    {
+      "op": "time_reject",
+      "now": "2018-01-05",
+      "closed_until": "2018-01-05",
+      "why": "now > observed_until"
+    },
+    {
+      "op": "time_reject",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-05",
+      "why": "closed_until назад"
+    },
+    {
+      "op": "expect_status",
+      "closed_past_rejected": 4
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-fixture",
+      "model_version": "1"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-20",
+      "closed_until": "2015-01-12"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c6",
+        "zone_id": 237,
+        "date": "2015-01-13",
+        "trip_count": 11
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c7",
+        "zone_id": 237,
+        "date": "2015-01-19",
+        "trip_count": 13
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "attributed_new": 4
+    },
+    {
+      "op": "time",
+      "now": "2015-01-20",
+      "closed_until": "2015-01-20"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-c8",
+        "zone_id": 237,
+        "date": "2015-01-19",
+        "trip_count": 13
+      },
+      "outcome": "closed_past"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "closed_past_rejected": 5
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-12",
+      "demand": 11,
+      "matured": true,
+      "label": 11
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-19",
+      "demand": 13,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-05",
+      "demand": 150,
+      "matured": true,
+      "label": 150
+    }
+  ]
+}

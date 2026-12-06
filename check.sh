@@ -33,8 +33,16 @@ case "${1:-HW1}" in
         fi
         exec python3 "$(dirname "$0")/hw5/check.py" "$@"
         ;;
+    HW6)
+        shift
+        if [ ! -f "$(dirname "$0")/hw6/check.py" ]; then
+            printf '%s\n' "Не найден hw6/check.py; скопируйте каталог hw6 из starter целиком" >&2
+            exit 2
+        fi
+        exec python3 "$(dirname "$0")/hw6/check.py" "$@"
+        ;;
     *)
-        printf '%s\n' "Укажите домашнюю работу: sh check.sh HW1, sh check.sh HW2, sh check.sh HW3, sh check.sh HW4 или sh check.sh HW5" >&2
+        printf '%s\n' "Укажите домашнюю работу: sh check.sh HW1, sh check.sh HW2, sh check.sh HW3, sh check.sh HW4, sh check.sh HW5 или sh check.sh HW6" >&2
         exit 2
         ;;
 esac

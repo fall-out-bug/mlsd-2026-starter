@@ -1,0 +1,260 @@
+{
+  "name": "batch_boundary",
+  "class": "граница пакета и единый момент фиксации",
+  "description": "Два пакета подряд (записи в потоке соседние — границей не считаются). Во втором пакете в начале повтор завершённого задания и конфликтующий request_id (версию не фиксируют), затем новые. Пауза после первого валидного нового элемента, активация новой версии между элементами, рестарт обработчика посреди пакета: все новые элементы пакета несут версию первого валидного нового элемента, у соседнего пакета — своя; конфликт отклонён обработчиком (conflict, счётчик, журнал), не ok.",
+  "question": "Активация прошла между элементами одного пакета. Какую версию получат остальные новые элементы этого пакета и почему у следующего пакета она другая?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-b"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-1",
+      "payload": {
+        "items": [
+          {
+            "request_id": "r-b1-1",
+            "slice": "Zone 237: Upper East Side South",
+            "as_of": "2015-01-12"
+          },
+          {
+            "request_id": "r-b1-2",
+            "slice": "Zone 161: Midtown Center",
+            "as_of": "2015-01-12"
+          }
+        ]
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b1-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b1-2",
+      "slice": "Zone 161: Midtown Center",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "pause",
+      "point": "after_choice_write"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-2",
+      "payload": {
+        "items": [
+          {
+            "request_id": "r-b1-1",
+            "slice": "Zone 237: Upper East Side South",
+            "as_of": "2015-01-12"
+          },
+          {
+            "request_id": "r-b1-1",
+            "slice": "Zone 237: Upper East Side South",
+            "as_of": "2015-01-19"
+          },
+          {
+            "request_id": "r-b2-1",
+            "slice": "Zone 237: Upper East Side South",
+            "as_of": "2015-01-12"
+          },
+          {
+            "request_id": "r-b2-2",
+            "slice": "Manhattan: Harlem",
+            "as_of": "2015-01-12"
+          },
+          {
+            "request_id": "r-b2-3",
+            "slice": "Airports (JFK/LGA/EWR)",
+            "as_of": "2015-01-12"
+          }
+        ]
+      }
+    },
+    {
+      "op": "expect_pause",
+      "point": "after_choice_write"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b2-1",
+      "status": "pending"
+    },
+    {
+      "op": "expect_status",
+      "requests_conflict": 1
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-b2",
+        "evaluation_id": "ev-b"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "kill_restart",
+      "service": "handler_services из manifest.json"
+    },
+    {
+      "op": "note",
+      "text": "Пауза в памяти и перезапуск не переживает; после рестарта обработчик продолжает пакет с теми же сохранёнными выборами."
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b2-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b2-2",
+      "slice": "Manhattan: Harlem",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b2-3",
+      "slice": "Airports (JFK/LGA/EWR)",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b1-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_status",
+      "forecasts_written": 5,
+      "requests_conflict": 1
+    },
+    {
+      "op": "expect_batch_records",
+      "stream": "hw6:requests"
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-3",
+      "payload": {
+        "items": [
+          {
+            "request_id": "r-b3-1",
+            "slice": "Zone 237: Upper East Side South",
+            "as_of": "2015-01-12"
+          }
+        ]
+      }
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-b3-1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "educational_now": "2015-01-12"
+    }
+  ]
+}

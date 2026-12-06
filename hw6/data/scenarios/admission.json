@@ -1,0 +1,355 @@
+{
+  "name": "admission",
+  "class": "допуск обеих ветвей и граница delta (E1–E3)",
+  "description": "Курсные кандидаты против фикстуры на локальном validation.json: подходящий — admit, неподходящий — reject (delta_not_met); evaluate не меняет активную версию; повтор evaluation_id с тем же payload возвращает исходное решение, с другим — 409; активация по evaluation_id, устаревшая оценка — candidate_not_admitted; граница <=: delta ровно в разности MAE допускает, на 1e-6 больше — отклоняет.",
+  "question": "Delta увеличили ровно до разности MAE двух кандидатов, а затем ещё на 1e-6. Что изменится в решении и почему граница включительна?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01",
+    "delta": "<из policy: 300 в stage-копии, далее — точная разность>"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "feed",
+      "source": "data/history/events.jsonl.gz",
+      "from": "2015-01-05",
+      "to": "2016-09-26",
+      "scale": 1
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "time",
+      "now": "2016-09-26",
+      "closed_until": "2016-09-26"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "predict_direct",
+      "version": [
+        "course-fixture",
+        "1"
+      ],
+      "features": [
+        91700.0,
+        97890.0,
+        66575.0,
+        76600.0,
+        99882.0,
+        86098.75,
+        80525.0,
+        96323.44230769231,
+        -0.992708874098054,
+        -0.12053668025532357,
+        1.7307692307692308
+      ]
+    },
+    {
+      "op": "predict_direct",
+      "version": [
+        "course-fixture",
+        "1"
+      ],
+      "features": [
+        91700.0,
+        97890.0,
+        66575.0,
+        76600.0,
+        99882.0,
+        86098.75,
+        80525.0,
+        96323.44230769231,
+        -0.992708874098054,
+        -0.12053668025532357
+      ]
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fx-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "previous_version": null,
+      "last_evaluation": null,
+      "failure_streak": 0
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fx-2",
+        "initial": true
+      },
+      "status": 409,
+      "code": "candidate_not_admitted"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-s-0",
+        "initial": true
+      },
+      "status": 409,
+      "code": "candidate_not_admitted"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-1"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "last_evaluation_decision": "admit"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "3",
+        "evaluation_id": "ev-2"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "reject"
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "last_evaluation_decision": "reject"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-1"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "3",
+        "evaluation_id": "ev-1"
+      },
+      "status": 409,
+      "code": "conflict"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "9",
+        "evaluation_id": "ev-9"
+      },
+      "status": 404,
+      "code": "model_not_found"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "3",
+        "activation_id": "a-u-1",
+        "evaluation_id": "ev-2"
+      },
+      "status": 409,
+      "code": "candidate_not_admitted"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-s-1",
+        "evaluation_id": "ev-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "previous_model_name": "course-fixture",
+      "previous_version": "1"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-s-1",
+        "evaluation_id": "ev-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "3",
+        "activation_id": "a-s-1",
+        "evaluation_id": "ev-2"
+      },
+      "status": 409,
+      "code": "conflict"
+    },
+    {
+      "op": "note",
+      "text": "Устаревание: смена состояния активации (возврат на фикстуру) делает оценку ev-1 недействительной; свежая оценка ev-3 снова допускает."
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fx-3"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-s-2",
+        "evaluation_id": "ev-1"
+      },
+      "status": 409,
+      "code": "candidate_not_admitted"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-3"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-s-3",
+        "evaluation_id": "ev-3"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_model",
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "previous_model_name": "course-fixture",
+      "previous_version": "1"
+    },
+    {
+      "op": "note",
+      "text": "Граница <= (в копии stage-каталога, policy.delta в request.json): delta_edge = mae_active − mae_candidate = 528.733958183725."
+    },
+    {
+      "op": "stage_copy",
+      "policy": {
+        "delta": 528.733958183725
+      },
+      "label": "ровно"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-edge-ровно"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "stage_copy",
+      "policy": {
+        "delta": 528.733959183725
+      },
+      "label": "+1e-6"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-edge-+1e-6"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "reject"
+    },
+    {
+      "op": "stage_copy",
+      "policy": {
+        "delta": 528.733957183725
+      },
+      "label": "−1e-6"
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-edge-−1e-6"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    }
+  ]
+}

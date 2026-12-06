@@ -1,0 +1,29 @@
+{
+  "model_name": "course-candidate",
+  "model_version": "2",
+  "fit": {
+    "method": "ridge-without-intercept",
+    "rule": "argmin скользящего backtest по подмножествам признаков истории (источники с 2016-03-28), те же строки",
+    "lambda": 25.0,
+    "active_features": [
+      "lag_1",
+      "lag_52"
+    ],
+    "target_weeks": {
+      "from": "2016-01-04",
+      "until": "2016-09-19",
+      "count": 38
+    },
+    "rows": 1634
+  },
+  "files": {
+    "weights.json": {
+      "sha256": "397fe711876c6d90494adf06a8a97797348c935b39cb1ad23f5c58baeadb1bc7",
+      "bytes": 171
+    },
+    "schema.json": {
+      "sha256": "c9012dc58c40223f5ac9796725ec78a92ac6bdb3aa7eac9a3c9867d822b91f95",
+      "bytes": 176
+    }
+  }
+}

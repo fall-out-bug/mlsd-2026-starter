@@ -1,0 +1,362 @@
+{
+ "meta": {
+  "n_slices": 43,
+  "top_n": 30,
+  "reference": "yellow 2016-01",
+  "missing_zones": [],
+  "duplicate_assignments": 0
+ },
+ "slices": {
+  "Zone 237: Upper East Side South": [
+   237
+  ],
+  "Zone 161: Midtown Center": [
+   161
+  ],
+  "Zone 236: Upper East Side North": [
+   236
+  ],
+  "Zone 230: Times Sq/Theatre District": [
+   230
+  ],
+  "Zone 234: Union Sq": [
+   234
+  ],
+  "Zone 162: Midtown East": [
+   162
+  ],
+  "Zone 79: East Village": [
+   79
+  ],
+  "Zone 186: Penn Station/Madison Sq West": [
+   186
+  ],
+  "Zone 170: Murray Hill": [
+   170
+  ],
+  "Zone 48: Clinton East": [
+   48
+  ],
+  "Zone 142: Lincoln Square East": [
+   142
+  ],
+  "Zone 163: Midtown North": [
+   163
+  ],
+  "Zone 107: Gramercy": [
+   107
+  ],
+  "Zone 239: Upper West Side South": [
+   239
+  ],
+  "Zone 164: Midtown South": [
+   164
+  ],
+  "Zone 141: Lenox Hill West": [
+   141
+  ],
+  "Zone 68: East Chelsea": [
+   68
+  ],
+  "Zone 249: West Village": [
+   249
+  ],
+  "Zone 90: Flatiron": [
+   90
+  ],
+  "Zone 229: Sutton Place/Turtle Bay North": [
+   229
+  ],
+  "Zone 231: TriBeCa/Civic Center": [
+   231
+  ],
+  "Zone 100: Garment District": [
+   100
+  ],
+  "Zone 238: Upper West Side North": [
+   238
+  ],
+  "Zone 263: Yorkville West": [
+   263
+  ],
+  "Zone 140: Lenox Hill East": [
+   140
+  ],
+  "Zone 113: Greenwich Village North": [
+   113
+  ],
+  "Zone 148: Lower East Side": [
+   148
+  ],
+  "Zone 114: Greenwich Village South": [
+   114
+  ],
+  "Zone 246: West Chelsea/Hudson Yards": [
+   246
+  ],
+  "Zone 137: Kips Bay": [
+   137
+  ],
+  "Manhattan: Downtown West (Village/Chelsea/SoHo)": [
+   125,
+   144,
+   158,
+   211
+  ],
+  "Manhattan: Downtown East & Financial": [
+   4,
+   12,
+   13,
+   45,
+   87,
+   88,
+   209,
+   224,
+   232,
+   233,
+   261
+  ],
+  "Manhattan: Upper East & Central Park": [
+   43,
+   262
+  ],
+  "Manhattan: Upper West & Morningside": [
+   24,
+   50,
+   143,
+   151,
+   166
+  ],
+  "Manhattan: Harlem": [
+   41,
+   42,
+   74,
+   75
+  ],
+  "Manhattan: Washington Heights & Inwood": [
+   116,
+   120,
+   127,
+   128,
+   152,
+   153,
+   243,
+   244
+  ],
+  "Manhattan: Islands": [
+   103,
+   104,
+   105,
+   194,
+   202
+  ],
+  "Airports (JFK/LGA/EWR)": [
+   1,
+   132,
+   138
+  ],
+  "Borough: Brooklyn": [
+   11,
+   14,
+   17,
+   21,
+   22,
+   25,
+   26,
+   29,
+   33,
+   34,
+   35,
+   36,
+   37,
+   39,
+   40,
+   49,
+   52,
+   54,
+   55,
+   61,
+   62,
+   63,
+   65,
+   66,
+   67,
+   71,
+   72,
+   76,
+   77,
+   80,
+   85,
+   89,
+   91,
+   97,
+   106,
+   108,
+   111,
+   112,
+   123,
+   133,
+   149,
+   150,
+   154,
+   155,
+   165,
+   177,
+   178,
+   181,
+   188,
+   189,
+   190,
+   195,
+   210,
+   217,
+   222,
+   225,
+   227,
+   228,
+   255,
+   256,
+   257
+  ],
+  "Borough: Queens": [
+   2,
+   7,
+   8,
+   9,
+   10,
+   15,
+   16,
+   19,
+   27,
+   28,
+   30,
+   38,
+   53,
+   56,
+   57,
+   64,
+   70,
+   73,
+   82,
+   83,
+   86,
+   92,
+   93,
+   95,
+   96,
+   98,
+   101,
+   102,
+   117,
+   121,
+   122,
+   124,
+   129,
+   130,
+   131,
+   134,
+   135,
+   139,
+   145,
+   146,
+   157,
+   160,
+   171,
+   173,
+   175,
+   179,
+   180,
+   191,
+   192,
+   193,
+   196,
+   197,
+   198,
+   201,
+   203,
+   205,
+   207,
+   215,
+   216,
+   218,
+   219,
+   223,
+   226,
+   252,
+   253,
+   258,
+   260
+  ],
+  "Borough: Bronx": [
+   3,
+   18,
+   20,
+   31,
+   32,
+   46,
+   47,
+   51,
+   58,
+   59,
+   60,
+   69,
+   78,
+   81,
+   94,
+   119,
+   126,
+   136,
+   147,
+   159,
+   167,
+   168,
+   169,
+   174,
+   182,
+   183,
+   184,
+   185,
+   199,
+   200,
+   208,
+   212,
+   213,
+   220,
+   235,
+   240,
+   241,
+   242,
+   247,
+   248,
+   250,
+   254,
+   259
+  ],
+  "Borough: Staten Island": [
+   5,
+   6,
+   23,
+   44,
+   84,
+   99,
+   109,
+   110,
+   115,
+   118,
+   156,
+   172,
+   176,
+   187,
+   204,
+   206,
+   214,
+   221,
+   245,
+   251
+  ],
+  "Other / Unknown / Outside NYC": [
+   264,
+   265
+  ]
+ }
+}

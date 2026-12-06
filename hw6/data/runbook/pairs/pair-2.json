@@ -1,0 +1,320 @@
+{
+ "schema_version": "hw6-runbook-pair@1",
+ "pair_id": "pair-2",
+ "title": "quality плох: данные против модели",
+ "purpose": "Одинаковый сигнал quality в двух состояниях: в A виноваты данные — hold и эскалация источника; в B данные чисты, действующая версия допущена по validation, но хуже прежней — rollback.",
+ "must_differ": true,
+ "A": {
+  "snapshot": {
+   "snapshot_id": "pair-2-A",
+   "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 200,
+    "rollback_failures": 3
+   },
+   "monitor_report": {
+    "now": "2017-03-20",
+    "closed_until": "2017-03-06",
+    "input_quality": {
+     "received_total": 23912,
+     "invalid_events": 1893,
+     "conflicts": 57,
+     "closed_past_rejected": 44,
+     "duplicates": 120,
+     "attributed_new": 21798,
+     "since_last_advance": {
+      "received": 312,
+      "invalid_events": 25
+     }
+    },
+    "drift": {
+     "status": "ok",
+     "statistic": 0.11046511627906977,
+     "threshold": 0.2,
+     "min_observations": 200,
+     "reference": {
+      "from": "2016-06-03",
+      "until": "2016-09-01",
+      "n": 516,
+      "bins": [
+       0.10077519379844961,
+       0.1996124031007752,
+       0.3003875968992248,
+       0.25,
+       0.14922480620155038
+      ],
+      "frozen": true
+     },
+     "current": {
+      "n": 516,
+      "bins": [
+       0.15891472868217055,
+       0.25193798449612403,
+       0.27325581395348836,
+       0.20155038759689922,
+       0.11434108527131782
+      ]
+     }
+    },
+    "forecasts": {
+     "total": 516,
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "count": 516,
+        "mean_value": 40500.0,
+        "histogram": [
+         2,
+         22,
+         92,
+         214,
+         186
+        ]
+       }
+      }
+     }
+    },
+    "stream_health": {
+     "events_pending": 0,
+     "requests_pending": 0,
+     "oldest_pending_idle_seconds": 0.0
+    },
+    "labels": {
+     "matured": 387,
+     "immature": 129
+    },
+    "quality": {
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "n": 387,
+        "mae": 4310.0,
+        "rmse": 5516.8,
+        "status": "degraded"
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "model_name": "demand-ridge",
+    "model_version": "1",
+    "activation_id": "a-1",
+    "state_id": "s-1",
+    "last_evaluation": null,
+    "last_rollback": null,
+    "failure_streak": 0,
+    "previous_version": null,
+    "previous_model_name": null
+   },
+   "monitor_alerts": [
+    {
+     "id": "al-1188",
+     "kind": "quality",
+     "severity": "warning",
+     "reason": "mae=4310.0>4000 with n=387",
+     "opened_at": "2026-12-07T19:05:00Z",
+     "status": "open",
+     "acked_at": null
+    },
+    {
+     "id": "al-1187",
+     "kind": "event_conflict",
+     "severity": "warning",
+     "reason": "conflicts+requests_conflict advanced to 57",
+     "opened_at": "2026-12-07T19:05:00Z",
+     "status": "open",
+     "acked_at": null
+    },
+    {
+     "id": "al-1186",
+     "kind": "input_quality",
+     "severity": "warning",
+     "reason": "invalid_events=25/312 in the closed window",
+     "opened_at": "2026-12-07T19:05:00Z",
+     "status": "open",
+     "acked_at": null
+    }
+   ]
+  },
+  "reference": {
+   "diagnosis": "качество плохое, но метки и признаки неполны: 8% невалидных событий в закрывшемся окне, конфликты растут, история закрыта только до 2017-03-06 при now 2017-03-20",
+   "expected_action": "hold",
+   "action_label": "hold — ack всех трёх алертов без переключения версии, эскалация источника данных",
+   "decision_fields": [
+    "monitor_report.input_quality.since_last_advance.invalid_events",
+    "monitor_report.input_quality.since_last_advance.received",
+    "monitor_report.input_quality.conflicts",
+    "monitor_report.closed_until",
+    "monitor_report.now",
+    "monitor_report.labels.immature"
+   ],
+   "confirmation": "после исправления источника GET /monitor/report: since_last_advance.invalid_events около нуля, conflicts не растёт, closed_until догоняет now, labels.immature переходит в matured; если MAE всё ещё > quality_threshold при n ≥ min_matured — ветка модели (раздел quality)",
+   "reasoning": "MAE 4310 > 4000 при n = 387 ≥ 200 — плохое качество доказано, но причина не модель, а данные: в закрывшемся окне 25 из 312 событий (8%) невалидны — они не прошли схему и не вошли в спрос затронутых дней, поэтому признаки и метки этих дней неполны; курсор конфликтов ушёл вперёд (источник противоречит принятым записям, противоречащие не применены); closed_until отстаёт от now на две недели, 129 прогнозов ещё незрелые. Гипотеза «данные» главная; «модель» не исключена, но не оцениваема, пока данные не чисты. Переключать версию не на чем: откат не чинит данные, переобучение на неполных метках закрепит шум и допустит кандидата по тому же основанию. Действие — hold: ack трёх алертов без переключения версии, внешняя предпосылка — исправленные отправки с тем же event_id до закрытия истории (подтип конфликта — в GET /stream/rejections) и эскалация источника. Выход из hold — наблюдение чистых входов; только после этого плохой MAE при n ≥ min_matured ведёт в ветку модели."
+  }
+ },
+ "B": {
+  "snapshot": {
+   "snapshot_id": "pair-2-B",
+   "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 200,
+    "rollback_failures": 3
+   },
+   "monitor_report": {
+    "now": "2017-03-20",
+    "closed_until": "2017-03-20",
+    "input_quality": {
+     "received_total": 12932,
+     "invalid_events": 15,
+     "conflicts": 3,
+     "closed_past_rejected": 0,
+     "duplicates": 64,
+     "attributed_new": 12850,
+     "since_last_advance": {
+      "received": 300,
+      "invalid_events": 1
+     }
+    },
+    "drift": {
+     "status": "ok",
+     "statistic": 0.0891472868217054,
+     "threshold": 0.2,
+     "min_observations": 200,
+     "reference": {
+      "from": "2016-06-03",
+      "until": "2016-09-01",
+      "n": 516,
+      "bins": [
+       0.10077519379844961,
+       0.1996124031007752,
+       0.3003875968992248,
+       0.25,
+       0.14922480620155038
+      ],
+      "frozen": true
+     },
+     "current": {
+      "n": 516,
+      "bins": [
+       0.14922480620155038,
+       0.24031007751937986,
+       0.28294573643410853,
+       0.20736434108527133,
+       0.12015503875968993
+      ]
+     }
+    },
+    "forecasts": {
+     "total": 516,
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "count": 215,
+        "mean_value": 40100.0,
+        "histogram": [
+         1,
+         9,
+         39,
+         90,
+         76
+        ]
+       },
+       "2": {
+        "count": 301,
+        "mean_value": 38700.0,
+        "histogram": [
+         2,
+         14,
+         55,
+         125,
+         105
+        ]
+       }
+      }
+     }
+    },
+    "stream_health": {
+     "events_pending": 0,
+     "requests_pending": 0,
+     "oldest_pending_idle_seconds": 0.0
+    },
+    "labels": {
+     "matured": 473,
+     "immature": 43
+    },
+    "quality": {
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "n": 215,
+        "mae": 3120.0,
+        "rmse": 3993.6,
+        "status": "ok"
+       },
+       "2": {
+        "n": 258,
+        "mae": 4480.0,
+        "rmse": 5734.4,
+        "status": "degraded"
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "model_name": "demand-ridge",
+    "model_version": "2",
+    "activation_id": "a-2",
+    "state_id": "s-2",
+    "last_evaluation": {
+     "evaluation_id": "ev-17",
+     "model_name": "demand-ridge",
+     "candidate_version": "2",
+     "active_model_name": "demand-ridge",
+     "active_version": "1",
+     "decision": "admit",
+     "mae_candidate": 2870.0,
+     "mae_active": 3080.0,
+     "delta": 200,
+     "reason": null
+    },
+    "last_rollback": null,
+    "failure_streak": 0,
+    "previous_version": "1",
+    "previous_model_name": "demand-ridge"
+   },
+   "monitor_alerts": [
+    {
+     "id": "al-1193",
+     "kind": "quality",
+     "severity": "warning",
+     "reason": "mae=4480.0>4000 with n=258",
+     "opened_at": "2026-12-07T19:30:00Z",
+     "status": "open",
+     "acked_at": null
+    }
+   ]
+  },
+  "reference": {
+   "diagnosis": "качество плохое при чистых данных; версия 2 допущена по validation, но в онлайне хуже прежней; прежняя версия в норме и доступна для отката",
+   "expected_action": "rollback",
+   "action_label": "rollback — POST /admin/rollback {reason, rollback_id} к previous_version",
+   "decision_fields": [
+    "monitor_report.quality.by_version.demand-ridge.2.mae",
+    "monitor_report.quality.by_version.demand-ridge.2.n",
+    "monitor_report.quality.by_version.demand-ridge.1.mae",
+    "policy.quality_threshold",
+    "model.model_version",
+    "model.previous_version",
+    "model.last_evaluation.decision",
+    "monitor_report.input_quality.since_last_advance.invalid_events",
+    "monitor_report.stream_health"
+   ],
+   "confirmation": "ответ POST /admin/rollback: model_version прежняя, last_rollback.kind manual; GET /model: model_version 1, previous_version 2, last_rollback.reason; новые задания обслуживает версия 1, зафиксированные задания ждут версию 2 и завершаются с сохранённым выбором; затем quality версии 1 на новых зрелых метках",
+   "reasoning": "MAE действующей версии 2 равна 4480 > 4000 при n = 258 ≥ 200 — качество плохое. Сначала исключаем данные и сервис: since_last_advance.invalid_events = 1 из 300, closed_until = now, pending в нуле — чисты. Тогда GET /model: model_version 2, previous_version 1, last_evaluation.decision = admit (2870 ≤ 3080 − 200): версия 2 допущена по validation, но в онлайне хуже прежней (4480 против 3120 у версии 1, которая в норме при n = 215 ≥ 200) — validation не передаёт рабочий режим. Прежняя версия известна как хорошая и доступна для отката — действие rollback: POST /admin/rollback {reason, rollback_id}; перед откатом проверить адрес и ответ компонента прежней версии в GET /model/components. Новые задания обслуживает версия 1, зафиксированные задания ждут версию 2 и завершаются с сохранённым выбором. Переобучение на тех же данных пройдёт то же validation — не первый шаг. Наблюдаемое условие опирается только на поля снимка: previous_version не null, MAE прежней ≤ порога, decision = admit."
+  }
+ }
+}

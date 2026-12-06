@@ -1,0 +1,82 @@
+{
+  "name": "retrain",
+  "class": "настоящее переобучение и свой кандидат (T1, V1–V2)",
+  "description": "POST /admin/retrain запускает ваш train_entrypoint: новый артефакт с верными хешами, ровно один новый run MLflow с тегами (trigger=manual), компонент новой версии отвечает прямым вызовом (два равных ответа), активная версия не менялась. При admit — activate по evaluation_id, подать N прогнозов, убедиться, что обслуживает новая версия; честный reject допустим.",
+  "question": "После retrain в models/ появилась новая версия, а GET /model показывает прежнюю. Какие два наблюдения различают «обучение состоялось» и «кандидат выпущен»?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "train_initial",
+      "activation_id": "a-init-1"
+    },
+    {
+      "op": "expect_model",
+      "model_version": "1",
+      "previous_version": null,
+      "failure_streak": 0
+    },
+    {
+      "op": "retrain",
+      "body": {}
+    },
+    {
+      "op": "expect_mlflow",
+      "run": "run_id из ответа",
+      "tags": {
+        "hw6.model_name": "model_name",
+        "hw6.model_version": "candidate_version",
+        "hw6.window_from": "окно",
+        "hw6.window_until": "окно",
+        "hw6.mae_train": "число",
+        "hw6.trigger": "manual"
+      }
+    },
+    {
+      "op": "expect_files",
+      "path": "models/<model_name>/<candidate_version>/",
+      "files": [
+        "pipeline.joblib | weights.json | …",
+        "schema.json",
+        "manifest.json"
+      ]
+    },
+    {
+      "op": "expect_model",
+      "model_version": "1",
+      "last_evaluation": "обновилось по завершении оценки"
+    },
+    {
+      "op": "expect_components",
+      "version": "candidate_version из ответа"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "<model_name из ответа retrain>",
+        "model_version": "<candidate_version>",
+        "activation_id": "a-v1",
+        "evaluation_id": "<evaluation_id из ответа>"
+      },
+      "status": "200 если decision = admit, иначе 409 candidate_not_admitted"
+    },
+    {
+      "op": "serve",
+      "count": 5,
+      "note": "5 заданий POST /forecast; GET /forecasts/{id}: model_version = кандидат, value конечное ≥ 0; повторный прямой вызов компонента тем же вектором даёт то же значение (1e-9)"
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/model/components",
+      "body": null,
+      "status": 200,
+      "code": null
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "name": "maturity",
+  "class": "зрелость периода (M1–M2)",
+  "description": "Неделя завершена по now, но история не закрыта: label = null, прогноз исключён из оценки (n = 0, MAE = null, not_assessed). Позднее суточное событие меняет спрос, но не сохранённый прогноз. После закрытия метка равна сумме trip_count; пустой срез → 0.",
+  "question": "now уже past as_of + 7, а closed_until отстаёт. Что покажут /facts и quality и почему одного условия по now недостаточно?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-m0",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 100
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-m1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-m2",
+        "slice": "Airports (JFK/LGA/EWR)",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-m1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 20.79122325038775,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-m2",
+      "slice": "Airports (JFK/LGA/EWR)",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-12"
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-12",
+      "demand": 0,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_report",
+      "label": "labels, quality.by_version",
+      "fields": [
+        "labels",
+        "quality.by_version"
+      ],
+      "values": {
+        "labels": {
+          "matured": 0,
+          "immature": 2
+        },
+        "quality.by_version": {
+          "course-fixture": {
+            "1": {
+              "n": 0,
+              "mae": null,
+              "rmse": null,
+              "status": "not_assessed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-m1",
+        "zone_id": 237,
+        "date": "2015-01-13",
+        "trip_count": 300
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-12",
+      "demand": 300,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-m1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 20.79122325038775,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-19",
+      "closed_until": "2015-01-19"
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-12",
+      "demand": 300,
+      "matured": true,
+      "label": 300
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Airports (JFK/LGA/EWR)",
+      "week": "2015-01-12",
+      "demand": 0,
+      "matured": true,
+      "label": 0
+    },
+    {
+      "op": "expect_report",
+      "label": "labels, quality.by_version",
+      "fields": [
+        "labels",
+        "quality.by_version"
+      ],
+      "values": {
+        "labels": {
+          "matured": 2,
+          "immature": 0
+        },
+        "quality.by_version": {
+          "course-fixture": {
+            "1": {
+              "n": 2,
+              "mae": 139.60438837480612,
+              "rmse": 197.43041940645168,
+              "status": "insufficient_data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "expect_alerts",
+      "open": []
+    }
+  ]
+}

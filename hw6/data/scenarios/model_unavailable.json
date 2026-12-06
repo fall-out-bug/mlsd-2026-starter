@@ -1,0 +1,257 @@
+{
+  "name": "model_unavailable",
+  "class": "недоступность модели: 503 разведены (§14, §15)",
+  "description": "Адрес активной версии заблокирован (режим drop — соединение висит). POST /forecast и /forecast/batch всегда 202, задание ждёт (requests_pending ≥ 1), фиктивного прогноза нет; события обрабатываются; управление, мониторинг и чтение доступны; 503 model_unavailable возвращает только синхронный POST /admin/evaluate. Другая версия отвечает; после восстановления — ровно один результат с сохранённым выбором.",
+  "question": "Компонент активной версии недоступен. Какие вызовы вернут 503, какие 202, и что увидит GET /forecasts/{id}?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-fixture-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "2",
+        "evaluation_id": "ev-u"
+      },
+      "status": 200,
+      "code": null,
+      "decision": "admit"
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "block",
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "mode": "drop"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-u1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-u1",
+      "status": "pending"
+    },
+    {
+      "op": "expect_status",
+      "requests_pending": 1,
+      "forecasts_written": 0
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-u2",
+        "zone_id": 161,
+        "date": "2015-01-07",
+        "trip_count": 5
+      },
+      "outcome": "accepted"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "attributed_new": 1,
+      "events_pending": 0
+    },
+    {
+      "op": "expect_http",
+      "method": "POST",
+      "path": "/forecast",
+      "body": {
+        "request_id": "r-u1",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "status": 202,
+      "code": null
+    },
+    {
+      "op": "batch",
+      "batch_id": "b-u3",
+      "payload": {
+        "items": [
+          {
+            "request_id": "r-u3",
+            "slice": "Zone 161: Midtown Center",
+            "as_of": "2015-01-12"
+          }
+        ]
+      }
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/model",
+      "body": null,
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/stream/status",
+      "body": null,
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_http",
+      "method": "GET",
+      "path": "/monitor/report",
+      "body": null,
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_http",
+      "method": "POST",
+      "path": "/admin/time",
+      "body": {
+        "now": "2015-01-12",
+        "closed_until": "2015-01-05"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "expect_http",
+      "method": "POST",
+      "path": "/admin/evaluate",
+      "body": {
+        "model_name": "course-candidate",
+        "candidate_version": "3",
+        "evaluation_id": "ev-u2"
+      },
+      "status": 503,
+      "code": "model_unavailable"
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-candidate",
+        "model_version": "2",
+        "activation_id": "a-u2",
+        "evaluation_id": "ev-u"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-u4",
+        "slice": "Zone 161: Midtown Center",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-u4",
+      "slice": "Zone 161: Midtown Center",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 2.4015341468921196,
+      "model_name": "course-candidate",
+      "model_version": "2",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-u1",
+      "status": "pending"
+    },
+    {
+      "op": "expect_status",
+      "requests_pending": 2
+    },
+    {
+      "op": "unblock",
+      "model_name": "course-fixture",
+      "model_version": "1"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-u1",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-u3",
+      "slice": "Zone 161: Midtown Center",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 1.0395611625193875,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_status",
+      "requests_pending": 0,
+      "forecasts_written": 3
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "hw6-starter-v1",
+  "contract": "hw6-forecast-v1",
+  "services": [
+    "gateway",
+    "redis",
+    "mlflow",
+    "prometheus",
+    "grafana"
+  ],
+  "images": {
+    "python": "python:3.12-slim-bookworm@sha256:54c85f3c47607a77f32adec749d3c81d1348bf25833671f512b26a9b6d778cb3",
+    "redis": "redis:7.4.2-alpine@sha256:02419de7eddf55aa5bcf49efb74e88fa8d931b4d77c07eff8a6b2144472b6952",
+    "mlflow": "ghcr.io/mlflow/mlflow:v2.22.0@sha256:191fb7f5390f92ee7f95b3a08a77ce9eb4c01dd2721107ec2460e5ba37a0a97c",
+    "prometheus": "prom/prometheus:v3.4.2@sha256:3b1d5be5c3eef4f027665ddaa3b1a7de8a58d96a0a6de5dd45629afd267ecaf0",
+    "grafana": "grafana/grafana:11.6.3@sha256:6128afd8174f01e39a78341cb457588f723bbb9c3b25c4d43c4b775881767069",
+    "postgres": "postgres:16.6-bookworm@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+  },
+  "packages": {
+    "python": "3.12",
+    "redis": "5.2.1",
+    "mlflow": "2.22.0",
+    "scikit-learn": "1.5.2",
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "joblib": "1.4.2",
+    "pyarrow": "19.0.0",
+    "pg8000": "1.31.2"
+  },
+  "notes": "services: имена, которые контракт требует в compose (gateway публикует только 8080; redis — имя по умолчанию, другое объявляется transport.redis_service в manifest.json). images: базовые образы с digest — сборка и проверка идут без внешней сети, собственные сервисы собираются из python локально. postgres необязателен: внутреннее хранилище не фиксировано. packages: версии библиотек, доступные в локальном кэше wheel'ов курса; перечисляйте используемые в requirements.lock."
+}

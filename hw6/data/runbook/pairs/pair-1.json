@@ -1,0 +1,281 @@
+{
+ "schema_version": "hw6-runbook-pair@1",
+ "pair_id": "pair-1",
+ "title": "Одинаковый drift, разное качество",
+ "purpose": "Один и тот же сигнал drift в двух состояниях ведёт к разным действиям: в A зрелых меток не хватает — hold; в B качество доказанно упало при чистых входах — retrain.",
+ "must_differ": true,
+ "A": {
+  "snapshot": {
+   "snapshot_id": "pair-1-A",
+   "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 200,
+    "rollback_failures": 3
+   },
+   "monitor_report": {
+    "now": "2017-01-16",
+    "closed_until": "2017-01-16",
+    "input_quality": {
+     "received_total": 12931,
+     "invalid_events": 15,
+     "conflicts": 2,
+     "closed_past_rejected": 0,
+     "duplicates": 64,
+     "attributed_new": 12850,
+     "since_last_advance": {
+      "received": 420,
+      "invalid_events": 1
+     }
+    },
+    "drift": {
+     "status": "drift",
+     "statistic": 0.2693798449612403,
+     "threshold": 0.2,
+     "min_observations": 200,
+     "reference": {
+      "from": "2016-06-03",
+      "until": "2016-09-01",
+      "n": 516,
+      "bins": [
+       0.10077519379844961,
+       0.1996124031007752,
+       0.3003875968992248,
+       0.25,
+       0.14922480620155038
+      ],
+      "frozen": true
+     },
+     "current": {
+      "n": 516,
+      "bins": [
+       0.2131782945736434,
+       0.32170542635658916,
+       0.33527131782945735,
+       0.10271317829457365,
+       0.027131782945736434
+      ]
+     }
+    },
+    "forecasts": {
+     "total": 129,
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "count": 129,
+        "mean_value": 41200.0,
+        "histogram": [
+         1,
+         7,
+         24,
+         52,
+         45
+        ]
+       }
+      }
+     }
+    },
+    "stream_health": {
+     "events_pending": 0,
+     "requests_pending": 0,
+     "oldest_pending_idle_seconds": 0.0
+    },
+    "labels": {
+     "matured": 86,
+     "immature": 43
+    },
+    "quality": {
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "n": 86,
+        "mae": 3350.0,
+        "rmse": 4288.0,
+        "status": "insufficient_data"
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "model_name": "demand-ridge",
+    "model_version": "1",
+    "activation_id": "a-1",
+    "state_id": "s-1",
+    "last_evaluation": null,
+    "last_rollback": null,
+    "failure_streak": 0,
+    "previous_version": null,
+    "previous_model_name": null
+   },
+   "monitor_alerts": [
+    {
+     "id": "al-1041",
+     "kind": "drift",
+     "severity": "critical",
+     "reason": "half_l1=0.2694>=0.2",
+     "opened_at": "2026-12-07T18:10:00Z",
+     "status": "open",
+     "acked_at": null
+    }
+   ]
+  },
+  "reference": {
+   "diagnosis": "сдвиг доказан (half-L1 0.2694 ≥ 0.20, оба n = 516, эталон заморожен, все недели окна закрыты); качество не оценено: зрелых 86 < min_matured 200; данные и сервис в норме",
+   "expected_action": "hold",
+   "action_label": "hold — ack drift без переключения версии, контроль повторным GET /monitor/report",
+   "decision_fields": [
+    "monitor_report.quality.by_version.demand-ridge.1.n",
+    "policy.min_matured",
+    "monitor_report.input_quality.since_last_advance.invalid_events",
+    "monitor_report.closed_until",
+    "monitor_report.stream_health"
+   ],
+   "confirmation": "GET /monitor/alerts: алерт drift со status acknowledged и заполненным acked_at; GET /model без изменений (model_version 1); повторный GET /monitor/report: решение по MAE, когда quality действующей версии достигнет n ≥ min_matured",
+   "reasoning": "Сдвиг доказывает только одно: доли фактического спроса по срезам за закрытые недели разошлись с замороженным эталоном (0.2694 ≥ 0.20 при обоих n = 516 ≥ 200). Потерю качества, вину модели и пользу переобучения он не доказывает. Первая проверка — зрелых меток: quality действующей версии n = 86 при min_matured = 200, статус insufficient_data; сравнивать MAE с порогом рано. Входы чисты (since_last_advance.invalid_events = 1 из 420, closed_until = now, pending обоих потоков в нуле) — гипотезы «данные» и «сервис» исключены, но и модельной вины не доказано. Действие — hold: ack алерта drift без переключения версии и контроль повторным GET /monitor/report. Выход из hold: когда n достигнет 200, решать по MAE — выше порога при чистых входах идти в ветку модели (раздел quality), в норме — оставаться на действующей версии. После ack истинное условие создаст новый алерт drift — это ожидаемо и не причина переключаться."
+  }
+ },
+ "B": {
+  "snapshot": {
+   "snapshot_id": "pair-1-B",
+   "policy": {
+    "min_matured": 200,
+    "quality_threshold": 4000,
+    "delta": 200,
+    "rollback_failures": 3
+   },
+   "monitor_report": {
+    "now": "2017-04-03",
+    "closed_until": "2017-04-03",
+    "input_quality": {
+     "received_total": 12932,
+     "invalid_events": 15,
+     "conflicts": 3,
+     "closed_past_rejected": 0,
+     "duplicates": 64,
+     "attributed_new": 12850,
+     "since_last_advance": {
+      "received": 430,
+      "invalid_events": 2
+     }
+    },
+    "drift": {
+     "status": "drift",
+     "statistic": 0.2693798449612403,
+     "threshold": 0.2,
+     "min_observations": 200,
+     "reference": {
+      "from": "2016-06-03",
+      "until": "2016-09-01",
+      "n": 516,
+      "bins": [
+       0.10077519379844961,
+       0.1996124031007752,
+       0.3003875968992248,
+       0.25,
+       0.14922480620155038
+      ],
+      "frozen": true
+     },
+     "current": {
+      "n": 516,
+      "bins": [
+       0.2131782945736434,
+       0.32170542635658916,
+       0.33527131782945735,
+       0.10271317829457365,
+       0.027131782945736434
+      ]
+     }
+    },
+    "forecasts": {
+     "total": 602,
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "count": 602,
+        "mean_value": 39800.0,
+        "histogram": [
+         3,
+         28,
+         105,
+         251,
+         215
+        ]
+       }
+      }
+     }
+    },
+    "stream_health": {
+     "events_pending": 0,
+     "requests_pending": 0,
+     "oldest_pending_idle_seconds": 0.0
+    },
+    "labels": {
+     "matured": 559,
+     "immature": 43
+    },
+    "quality": {
+     "by_version": {
+      "demand-ridge": {
+       "1": {
+        "n": 559,
+        "mae": 4620.0,
+        "rmse": 5913.6,
+        "status": "degraded"
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "model_name": "demand-ridge",
+    "model_version": "1",
+    "activation_id": "a-1",
+    "state_id": "s-1",
+    "last_evaluation": null,
+    "last_rollback": null,
+    "failure_streak": 0,
+    "previous_version": null,
+    "previous_model_name": null
+   },
+   "monitor_alerts": [
+    {
+     "id": "al-1190",
+     "kind": "quality",
+     "severity": "warning",
+     "reason": "mae=4620.0>4000 with n=559",
+     "opened_at": "2026-12-07T18:40:00Z",
+     "status": "open",
+     "acked_at": null
+    },
+    {
+     "id": "al-1189",
+     "kind": "drift",
+     "severity": "critical",
+     "reason": "half_l1=0.2694>=0.2",
+     "opened_at": "2026-12-07T18:40:00Z",
+     "status": "open",
+     "acked_at": null
+    }
+   ]
+  },
+  "reference": {
+   "diagnosis": "тот же сдвиг, но качество упало при достаточных зрелых метках (n 559 ≥ 200, MAE 4620 > 4000); данные и сервис чисты; оценки кандидата не было; прежней версии нет",
+   "expected_action": "retrain",
+   "action_label": "retrain — POST /admin/retrain; далее система оценивает кандидата, activate только при admit",
+   "decision_fields": [
+    "monitor_report.quality.by_version.demand-ridge.1.n",
+    "monitor_report.quality.by_version.demand-ridge.1.mae",
+    "policy.quality_threshold",
+    "monitor_report.input_quality.since_last_advance.invalid_events",
+    "monitor_report.closed_until",
+    "monitor_report.stream_health",
+    "model.last_evaluation",
+    "model.previous_version"
+   ],
+   "confirmation": "ответ POST /admin/retrain: run_id, candidate_version, decision; GET /model: last_evaluation.decision и evaluation_id; при admit — POST /admin/activate по evaluation_id, затем GET /model показывает новую model_version; дальше MAE новой версии по зрелым меткам в GET /monitor/report; при reject — версия прежняя, hold, эскалация владельцу модели",
+   "reasoning": "Сдвиг тот же, что в A (0.2694), но теперь зрелых меток достаточно: n = 559 ≥ 200, MAE 4620 > 4000 действующей версии — падение качества доказано, открыт и алерт quality. Прежде чем трогать модель, исключаем данные и сервис: since_last_advance.invalid_events = 2 из 430, conflicts не растёт, closed_until = now, pending в нуле — чисты. Тогда GET /model: last_evaluation = null (оценки кандидата ещё не было) и previous_version = null (откатывать не на что). Действие — retrain: POST /admin/retrain (ручной запуск; автоматический сработает только при следующем успешном изменении времени, а входные данные перед ним никто не проверяет). Система сама оценивает кандидата: admit → активировать по evaluation_id (POST /admin/activate) и подтвердить переключение через GET /model, затем смотреть MAE новой версии по зрелым меткам; reject → остаться на версии 1, hold и эскалация владельцу модели, а не повторное обучение на тех же данных."
+  }
+ }
+}

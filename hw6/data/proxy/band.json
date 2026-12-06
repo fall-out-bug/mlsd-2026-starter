@@ -1,0 +1,176 @@
+{
+  "schema": "hw6-proxy-band-v1",
+  "proxy": {
+    "target_first": "2017-01-02",
+    "weeks": 52,
+    "multiplier": 0.79,
+    "source_first": "2015-01-05",
+    "rule": "fact(срез, w) = round(0.79 · D(срез, w − 728 дней)); история до 2017-01-02 реальная; лаги внутри 2017 читают уже раскрытые недели прокси"
+  },
+  "features": [
+    "lag_1",
+    "ma_4",
+    "lag_52",
+    "trend",
+    "month_sin",
+    "month_cos"
+  ],
+  "models": {
+    "naive_last": "D(w − 7)",
+    "naive_ma4": "среднее D(w − 7j), j = 1…4",
+    "seasonal_naive": "D(w − 364); 0, если недели нет в истории",
+    "seasonal_prior": "D(w − 364) · ma4 / ma52, ma52 — среднее 52 недель, ≥ 0",
+    "ridge": "ridge со свободным членом, λ = 10, 6 признаков, обучение на 53 неделях 2016 (лаг 52 полный)",
+    "ridge_lag52_zero": "та же ridge, обучение на 97 неделях 2015-02-23 … 2016-12-26 (лаг 52 = 0 у ранних строк)",
+    "hgb": "HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, max_depth=4, random_state=0), те же строки и признаки, что у ridge",
+    "hgb_lag52_zero": "тот же hgb на строках ridge_lag52_zero",
+    "ens_ridge_seasonal": "0.5 · (ridge + seasonal_naive)",
+    "ens_ridge_lag52_zero_seasonal": "0.5 · (ridge_lag52_zero + seasonal_naive)",
+    "const_slice_median": "медиана спроса среза по обучающим неделям",
+    "const_global_median": "глобальная медиана по обучающим неделям"
+  },
+  "windows": {
+    "proxy": {
+      "pairs": 2236,
+      "mae": {
+        "naive_last": 3284.1229874776386,
+        "naive_ma4": 3046.348166368515,
+        "seasonal_naive": 7279.017889087657,
+        "seasonal_prior": 5302.239310971461,
+        "ridge": 2454.792486612947,
+        "ridge_lag52_zero": 5159.085855528106,
+        "ens_ridge_seasonal": 4139.993064771124,
+        "ens_ridge_lag52_zero_seasonal": 2913.9584822008483,
+        "const_slice_median": 10696.422182468694,
+        "const_global_median": 21764.47763864043,
+        "hgb": 3972.533309011131,
+        "hgb_lag52_zero": 6047.421931644945
+      },
+      "ranking": [
+        "ridge",
+        "ens_ridge_lag52_zero_seasonal",
+        "naive_ma4",
+        "naive_last",
+        "hgb",
+        "ens_ridge_seasonal",
+        "ridge_lag52_zero",
+        "seasonal_prior",
+        "hgb_lag52_zero",
+        "seasonal_naive",
+        "const_slice_median",
+        "const_global_median"
+      ]
+    },
+    "recommended_test": {
+      "pairs": 258,
+      "mae": {
+        "naive_last": 2043.4457364341085,
+        "naive_ma4": 2202.079457364341,
+        "seasonal_naive": 6857.949612403101,
+        "seasonal_prior": 4130.126924992283,
+        "ridge": 1863.9048278976334,
+        "ridge_lag52_zero": 2034.4267819201214,
+        "ens_ridge_seasonal": 3809.3022180091384,
+        "ens_ridge_lag52_zero_seasonal": 3401.387130277649,
+        "const_slice_median": 5768.782945736434,
+        "const_global_median": 23479.922480620156,
+        "hgb": 2098.0484147159345,
+        "hgb_lag52_zero": 2064.018194173583
+      },
+      "ranking": [
+        "ridge",
+        "ridge_lag52_zero",
+        "naive_last",
+        "hgb_lag52_zero",
+        "hgb",
+        "naive_ma4",
+        "ens_ridge_lag52_zero_seasonal",
+        "ens_ridge_seasonal",
+        "seasonal_prior",
+        "const_slice_median",
+        "seasonal_naive",
+        "const_global_median"
+      ]
+    },
+    "random_split": {
+      "pairs": 817,
+      "mae": {
+        "naive_last": 3228.4283965728273,
+        "naive_ma4": 3511.6747246022032,
+        "seasonal_naive": 31156.02570379437,
+        "seasonal_prior": 30127.54628197577,
+        "ridge": 3038.59586019416,
+        "ridge_lag52_zero": 3038.59586019416,
+        "ens_ridge_seasonal": 15911.822673073433,
+        "ens_ridge_lag52_zero_seasonal": 15911.822673073433,
+        "const_slice_median": 5257.62423500612,
+        "const_global_median": 25273.075275397798,
+        "hgb": 2727.688429009189,
+        "hgb_lag52_zero": 2727.688429009189
+      },
+      "weeks": [
+        "2015-03-30",
+        "2015-05-18",
+        "2015-06-22",
+        "2015-08-31",
+        "2015-10-05",
+        "2015-10-12",
+        "2015-11-02",
+        "2015-11-16",
+        "2016-01-04",
+        "2016-02-01",
+        "2016-02-15",
+        "2016-02-29",
+        "2016-04-25",
+        "2016-05-02",
+        "2016-05-16",
+        "2016-05-23",
+        "2016-07-25",
+        "2016-08-29",
+        "2016-12-26"
+      ],
+      "ranking": [
+        "hgb",
+        "hgb_lag52_zero",
+        "ridge",
+        "ridge_lag52_zero",
+        "naive_last",
+        "naive_ma4",
+        "const_slice_median",
+        "ens_ridge_lag52_zero_seasonal",
+        "ens_ridge_seasonal",
+        "const_global_median",
+        "seasonal_prior",
+        "seasonal_naive"
+      ]
+    }
+  },
+  "hgb_source": {
+    "tool": "band_hgb.py",
+    "library": "scikit-learn",
+    "scikit-learn": "1.9.1",
+    "python": "3.12.15",
+    "params": {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "random_state": 0
+    }
+  },
+  "declared": {
+    "ordering": "Порядок опорных моделей на прокси совпадает с их порядком на скрытой проверке (объявление курса по аудиту; числа скрытой проверки не публикуются).",
+    "families_hidden": {
+      "pass": [
+        "трендовые модели: тренд, сезонность и лаги (ridge с полным лагом 52)"
+      ],
+      "fail": [
+        "наивные (naive_last, naive_ma4)",
+        "сезонный наивный и простой сезонный prior без экстраполяции тренда",
+        "константы (медианы)",
+        "модели с испорченным лагом 52 (ridge_lag52_zero, hgb_lag52_zero)",
+        "hgb"
+      ]
+    },
+    "rule": "Прокси — ориентир, не порог: смотрите место своей модели в полосе, а не абсолютное число; MAE на прокси с порогом скора не сравнивается."
+  }
+}

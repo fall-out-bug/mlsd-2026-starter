@@ -1,0 +1,345 @@
+{
+  "name": "pause",
+  "class": "четыре точки остановки, SIGKILL и перезапуск (§16)",
+  "description": "Каждый блок начинается с чистой среды и установки фикстуры. Пауза → подача записи → наблюдение через API → SIGKILL обработчика → перезапуск на тех же томах → граница → контроль отсутствия потерь и дублей. Состояние armed не переживает перезапуск.",
+  "question": "В after_state_write счётчики уже обновлены, а запись ещё не подтверждена. Что увидим после SIGKILL и почему attributed_new не удвоится?",
+  "input": {
+    "observed_from": "2015-01-05",
+    "observed_until": "2018-01-01"
+  },
+  "steps": [
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-rec-1"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "pause",
+      "point": "after_receive",
+      "kind": "event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-rec1",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 20
+      },
+      "outcome": "останавливается в точке"
+    },
+    {
+      "op": "expect_pause",
+      "point": "after_receive"
+    },
+    {
+      "op": "kill_restart",
+      "service": "handler_services из manifest.json"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 1,
+      "attributed_new": 1,
+      "duplicates": 0,
+      "forecasts_written": 0
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-05",
+      "demand": 20,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_pause_state"
+    },
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-rec-2"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "pause",
+      "point": "after_state_write",
+      "kind": "event"
+    },
+    {
+      "op": "event",
+      "payload": {
+        "event_id": "e-rec2",
+        "zone_id": 237,
+        "date": "2015-01-06",
+        "trip_count": 20
+      },
+      "outcome": "останавливается в точке"
+    },
+    {
+      "op": "expect_pause",
+      "point": "after_state_write"
+    },
+    {
+      "op": "kill_restart",
+      "service": "handler_services из manifest.json"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_status",
+      "received_total": 1,
+      "attributed_new": 1,
+      "duplicates": 0,
+      "forecasts_written": 0
+    },
+    {
+      "op": "expect_facts",
+      "slice": "Zone 237: Upper East Side South",
+      "week": "2015-01-05",
+      "demand": 20,
+      "matured": false,
+      "label": null
+    },
+    {
+      "op": "expect_pause_state"
+    },
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-rec-3"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "pause",
+      "point": "after_choice_write"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rec3",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "expect_pause",
+      "point": "after_choice_write"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rec3",
+      "status": "pending"
+    },
+    {
+      "op": "kill_restart",
+      "service": "handler_services из manifest.json"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rec3",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_status",
+      "forecasts_written": 1,
+      "received_total": 0
+    },
+    {
+      "op": "expect_pause_state"
+    },
+    {
+      "op": "reset"
+    },
+    {
+      "op": "install_candidates",
+      "source": "data/candidates/*",
+      "target": "models/<model_name>/<version>/"
+    },
+    {
+      "op": "expect_components",
+      "versions": {
+        "course-fixture": [
+          "1"
+        ],
+        "course-candidate": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "op": "activate",
+      "body": {
+        "model_name": "course-fixture",
+        "model_version": "1",
+        "activation_id": "a-rec-4"
+      },
+      "status": 200,
+      "code": null
+    },
+    {
+      "op": "time",
+      "now": "2015-01-12",
+      "closed_until": "2015-01-05"
+    },
+    {
+      "op": "pause",
+      "point": "after_result_write_before_ack"
+    },
+    {
+      "op": "request",
+      "payload": {
+        "request_id": "r-rec4",
+        "slice": "Zone 237: Upper East Side South",
+        "as_of": "2015-01-12"
+      },
+      "via": "http"
+    },
+    {
+      "op": "expect_pause",
+      "point": "after_result_write_before_ack"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rec4",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "kill_restart",
+      "service": "handler_services из manifest.json"
+    },
+    {
+      "op": "wait_boundary"
+    },
+    {
+      "op": "expect_forecast",
+      "request_id": "r-rec4",
+      "slice": "Zone 237: Upper East Side South",
+      "target_week_start": "2015-01-12",
+      "target_week_end": "2015-01-19",
+      "status": "ok",
+      "value": 0.0,
+      "model_name": "course-fixture",
+      "model_version": "1",
+      "educational_now": "2015-01-12"
+    },
+    {
+      "op": "expect_status",
+      "forecasts_written": 1,
+      "received_total": 0
+    },
+    {
+      "op": "expect_pause_state"
+    }
+  ]
+}

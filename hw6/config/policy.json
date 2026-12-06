@@ -1,0 +1,6 @@
+{
+  "min_matured": 200,
+  "quality_threshold": 4000,
+  "delta": 200,
+  "rollback_failures": 3
+}
