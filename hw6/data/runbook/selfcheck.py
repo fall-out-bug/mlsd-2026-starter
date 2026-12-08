@@ -23,7 +23,7 @@ What is NOT checked
 -------------------
 The script does not read meaning, does not call a model and does not decide whether
 your branches are *correct*: a runbook "always -> X" can pass here.  The grading
-verdict is produced by the course validator (VALIDATOR.md); this is a preflight.
+verdict is produced by the course validator; this is a preflight.
 
 How a runbook is split
 ----------------------
